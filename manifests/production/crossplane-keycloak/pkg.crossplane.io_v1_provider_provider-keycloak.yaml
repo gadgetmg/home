@@ -3,6 +3,6 @@ kind: Provider
 metadata:
   name: provider-keycloak
 spec:
-  package: ghcr.io/crossplane-contrib/provider-keycloak:v2.24.1@sha256:fb422faeed8f55621f3a049840b6f6d6f93832200de8c745a6669560a8c5c5c0
+  package: ghcr.io/crossplane-contrib/provider-keycloak:v3.3.1@sha256:56f58075dcf51003f40b57d6690dcb4f86f29a71e1ea1c8d33bc06b9b2d5a088
   runtimeConfigRef:
     name: provider-keycloak
