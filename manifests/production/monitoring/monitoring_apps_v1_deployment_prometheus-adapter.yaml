@@ -23,7 +23,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 441382524e7946144be5268a9df4fb6c83325bb295cfac86ff1235ecbea18d17
+        checksum/config: e0e89455bb304ce261467d79f8e14e2927c39dc8b3c9f4f7d7b5d7c664ab4f2c
       labels:
         app.kubernetes.io/component: metrics
         app.kubernetes.io/instance: prometheus-adapter
