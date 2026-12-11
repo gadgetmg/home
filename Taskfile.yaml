@@ -6,9 +6,9 @@ output: group
 
 env:
   # renovate: datasource=github-releases depName=siderolabs/talos
-  TALOS_VERSION: v1.14.7
+  TALOS_VERSION: v1.14.8
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  KUBERNETES_VERSION: v1.37.3
+  KUBERNETES_VERSION: v1.37.4
 
 vars:
   ENV: test
