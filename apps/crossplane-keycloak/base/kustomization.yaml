@@ -12,4 +12,4 @@ components:
 
 images:
 - name: ghcr.io/crossplane-contrib/provider-keycloak
-  newTag: v2.24.1@sha256:fb422faeed8f55621f3a049840b6f6d6f93832200de8c745a6669560a8c5c5c0
+  newTag: v3.3.1@sha256:f9d7e1f8834717e197e81e3d50225e6498499088a07dd846553a39c1a530547a
