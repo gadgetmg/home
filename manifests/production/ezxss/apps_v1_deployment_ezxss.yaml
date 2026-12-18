@@ -36,7 +36,7 @@ spec:
         envFrom:
         - configMapRef:
             name: ezxss
-        image: ghcr.io/gadgetmg/ezxss:4.3@sha256:88737813f2f73ab89342ef6f2811c9e0803f2d4192c4aafe77993e3afd6bd115
+        image: ghcr.io/gadgetmg/ezxss:4.3@sha256:af62f443663506ef8e0a04197f4b1fde486f1e74a447d73d799fb1b5f5c6f68a
         name: ezxss
         ports:
         - containerPort: 8080
