@@ -44,7 +44,7 @@ spec:
           value: /bundle.pem
         envFrom:
         - configMapRef:
-            name: actual-server-env-hfgb8d26kk
+            name: actual-server-env-g26g8bg292
         - secretRef:
             name: actual-server-env
         image: ghcr.io/actualbudget/actual-server:26.11.0@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6
