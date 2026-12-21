@@ -22,8 +22,8 @@ images:
 configMapGenerator:
 - name: actual-server-env
   literals:
-  - ACTUAL_LOGIN_METHOD=openid,password
-  - ACTUAL_ALLOWED_LOGIN_METHODS=openid
+  - ACTUAL_LOGIN_METHOD=openid
+  - ACTUAL_ALLOWED_LOGIN_METHODS=openid,password
   - ACTUAL_OPENID_DISCOVERY_URL=
   - ACTUAL_OPENID_CLIENT_ID=actual
   - ACTUAL_OPENID_SERVER_HOSTNAME=https://
