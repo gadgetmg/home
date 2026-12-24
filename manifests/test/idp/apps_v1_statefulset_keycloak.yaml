@@ -67,7 +67,7 @@ spec:
               name: keycloak-db-app
         - name: JAVA_OPTS_APPEND
           value: -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics
-        image: quay.io/keycloak/keycloak:26.8.2@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
+        image: quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
         imagePullPolicy: Always
         livenessProbe:
           failureThreshold: 3
@@ -138,7 +138,7 @@ spec:
         - sh
         - -c
         - cp -r /opt/keycloak/lib/quarkus/* /shared-quarkus/
-        image: quay.io/keycloak/keycloak:26.8.2@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
+        image: quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
         imagePullPolicy: Always
         name: copy-quarkus-lib
         resources: {}

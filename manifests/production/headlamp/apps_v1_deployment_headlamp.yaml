@@ -1,6 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    headlamp.dev/cluster-role-binding-managed: "false"
   labels:
     app.kubernetes.io/instance: headlamp
     app.kubernetes.io/name: headlamp
@@ -31,6 +33,12 @@ spec:
         - -oidc-callback-url=$(OIDC_CALLBACK_URL)
         - -oidc-use-pkce=true
         env:
+        - name: XDG_CONFIG_HOME
+          value: /tmp/.config
+        - name: XDG_CACHE_HOME
+          value: /tmp/.cache
+        - name: XDG_DATA_HOME
+          value: /tmp/.local/share
         - name: OIDC_CLIENT_ID
           value: kubernetes
         - name: OIDC_ISSUER_URL
@@ -39,7 +47,7 @@ spec:
           value: email,profile
         - name: OIDC_CALLBACK_URL
           value: https://headlamp.seigra.net/oidc-callback
-        image: ghcr.io/headlamp-k8s/headlamp:v0.46.0
+        image: ghcr.io/headlamp-k8s/headlamp:v0.47.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -73,12 +81,17 @@ spec:
             drop:
             - ALL
           privileged: false
+          readOnlyRootFilesystem: true
           runAsGroup: 101
           runAsNonRoot: true
           runAsUser: 100
+          seccompProfile:
+            type: RuntimeDefault
         volumeMounts:
         - mountPath: /headlamp/plugins
           name: plugins-dir
+        - mountPath: /tmp
+          name: headlamp-tmp
       hostUsers: true
       initContainers:
       - command:
@@ -135,5 +148,7 @@ spec:
           type: RuntimeDefault
       serviceAccountName: headlamp
       volumes:
+      - emptyDir: {}
+        name: headlamp-tmp
       - emptyDir: {}
         name: plugins-dir
