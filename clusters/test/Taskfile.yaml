@@ -3,11 +3,7 @@ version: "3"
 set: [pipefail]
 
 env:
-  TALOSCONFIG: clusterconfig/talosconfig
-  # renovate: datasource=github-releases depName=siderolabs/talos
-  TALOS_VERSION: v1.15.0
-  # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  KUBERNETES_VERSION: v1.38.0
+  TALOSCONFIG: '{{.TASKFILE_DIR}}/clusterconfig/talosconfig'
 
 tasks:
   gensecret:
@@ -37,16 +33,18 @@ tasks:
     status:
     - talosctl health -n 10.5.0.2 --wait-timeout 5s
     cmds:
+    - cmd: sleep 5
+      silent: true
     - cmd: talhelper gencommand apply --extra-flags "--insecure" | sh
       ignore_error: true
-    - cmd: sleep 2
+    - cmd: sleep 5
       silent: true
     - cmd: talhelper gencommand bootstrap | sh
       ignore_error: true
-    - cmd: sleep 30
+    - cmd: sleep 5
       silent: true
     - talhelper gencommand kubeconfig --extra-flags "--force" | sh
-    - talosctl health -n 10.5.0.2 --wait-timeout 10m
+    - talosctl health -n 10.5.0.2 --wait-timeout 5m
 
   up:
     aliases: [default]

@@ -1,8 +1,9 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
+set: [pipefail]
 
 env:
-  TALOSCONFIG: clusterconfig/talosconfig
+  TALOSCONFIG: '{{.TASKFILE_DIR}}/clusterconfig/talosconfig'
 
 tasks:
   genconfig:

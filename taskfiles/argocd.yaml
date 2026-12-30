@@ -2,29 +2,26 @@
 version: "3"
 
 vars:
-  ENV: test
-  KUBECTL_CTX: admin@{{.ENV}}
-  KUBECTL: kubectl --context {{.KUBECTL_CTX}}
-  ARGOCD_NAMESPACE: argocd
   ARGOCD: argocd --kube-context {{.KUBECTL_CTX}} --port-forward-namespace {{.ARGOCD_NAMESPACE}} --loglevel error
-  APP_MANIFEST_DIR: manifests/{{.ENV}}/{{.APP}}
+  APP_MANIFEST_DIR: '{{.ROOT_DIR}}/manifests/{{.ENV}}/{{.APP}}'
 
 tasks:
   default:
     if: test -d {{.APP_MANIFEST_DIR}}
-    aliases:
-    - deploy
     desc: Deploy local rendered manifests of {{.APP}} to environment (ENV)
-    deps:
-    - task: prereqs
-    - task: build
+    deps: ["::bootstrap", prereqs, build]
     cmds:
     - task: login
     - task: create
     - task: sync
 
+  prereqs:
+    internal: true
+    deps:
+    - for: {var: PREREQS}
+      task: ':{{.ITEM}}'
+
   login:
-    deps: ["::bootstrap"]
     internal: true
     silent: true
     vars:
@@ -35,9 +32,8 @@ tasks:
 
   create:
     internal: true
-    status:
-    - '{{.ARGOCD}} app get {{.APP}}'
-    cmd: '{{.ARGOCD}} app create {{.APP}} --dest-name in-cluster --repo /nonexistent --path / --validate=false'
+    status: ['{{.ARGOCD}} app get {{.APP}}']
+    cmd: '{{.ARGOCD}} app create {{.APP}} --dest-name in-cluster --repo /nonexistent --path / --validate=false --upsert'
 
   sync:
     internal: true
