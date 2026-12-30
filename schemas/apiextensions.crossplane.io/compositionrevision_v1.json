@@ -39,6 +39,15 @@
             }
           ]
         },
+        "deletionPolicy": {
+          "description": "DeletionPolicy determines how this Composition handles the deletion of\nits composite resources. \"Background\" is Crossplane's default behavior,\nused when this field is unset. It stops managing the composite resource\nas soon as it's deleted, and Kubernetes deletes its composed resources\nonce it's gone. \"Foreground\" deletes the composed resources and keeps\nthe composite resource until they're gone. \"Pipeline\" is like\n\"Foreground\", but keeps running the function pipeline, which decides\nwhen each composed resource may be deleted. The pipeline must\neventually stop desiring every composed resource, or the composite\nresource will never finish deleting.\n\nCrossplane ignores this field for legacy cluster scoped composite\nresources, which always use \"Background\".\n\nThis is an alpha field. It's ignored unless Crossplane runs with the\n--enable-function-controlled-deletion flag.",
+          "enum": [
+            "Background",
+            "Foreground",
+            "Pipeline"
+          ],
+          "type": "string"
+        },
         "mode": {
           "default": "Pipeline",
           "description": "Mode controls what type or \"mode\" of Composition will be used.\n\n\"Pipeline\" indicates that a Composition specifies a pipeline of\nfunctions, each of which is responsible for producing composed\nresources that Crossplane should create or update.",
@@ -55,10 +64,19 @@
               "credentials": {
                 "description": "Credentials are optional credentials that the function needs.",
                 "items": {
-                  "description": "FunctionCredentials are optional credentials that a function\nneeds to run.",
+                  "description": "FunctionCredentials specifies credentials that a function needs to run.\nCredentials are typically sourced from Kubernetes secrets and passed to\nfunctions during pipeline execution.\n\nCredentials can be marked as optional, allowing functions to run even when\nthe referenced secret does not exist. This is useful for functions that can\noperate with or without certain credentials, or during initial setup when\nsecrets may not yet be provisioned.",
                   "properties": {
                     "name": {
                       "description": "Name of this set of credentials.",
+                      "type": "string"
+                    },
+                    "resolvePolicy": {
+                      "default": "Required",
+                      "description": "ResolvePolicy specifies how to handle missing credentials. When set to\n\"Optional\", if the referenced secret does not exist, the function will be\ncalled without these credentials rather than failing the pipeline step.\nWhen set to \"Required\" or unspecified, missing credentials will cause\nthe pipeline step to fail with an error.\n\nNote that only \"not found\" errors are handled gracefully when ResolvePolicy\nis \"Optional\". Permission errors (forbidden, unauthorized) will still cause\nthe pipeline step to fail regardless of this setting. Similarly, if the\nsecret exists but the referenced key is missing, the pipeline step will fail.\n\nWhen an optional secret is not found, an informational event is recorded\non the composite resource, but reconciliation continues normally.",
+                      "enum": [
+                        "Required",
+                        "Optional"
+                      ],
                       "type": "string"
                     },
                     "secretRef": {
@@ -105,6 +123,17 @@
                   "name"
                 ],
                 "x-kubernetes-list-type": "map"
+              },
+              "function": {
+                "description": "Function is a fully-qualified OCI reference to the function package this\nstep should execute. The package must be specified by digest.",
+                "maxLength": 512,
+                "type": "string",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "must be a fully qualified OCI reference specified by digest, including the registry and repository. For example, 'registry.example.com/repo/package@sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'.",
+                    "rule": "self.matches('^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*(:[0-9]+)?(\\\\/[a-z0-9]+((\\\\.|_|__|-+)[a-z0-9]+)*)+(:[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127})?@[a-z0-9]+:[a-f0-9]+$')"
+                  }
+                ]
               },
               "functionRef": {
                 "description": "FunctionRef is a reference to the function this step should\nexecute.",
@@ -169,10 +198,41 @@
                       "type": "object",
                       "x-kubernetes-validations": [
                         {
-                          "message": "Either name or matchLabels must be specified, but not both",
-                          "rule": "(has(self.name) && !has(self.matchLabels)) || (!has(self.name) && has(self.matchLabels))"
+                          "message": "name and matchLabels are mutually exclusive",
+                          "rule": "!(has(self.name) && has(self.matchLabels))"
                         }
                       ]
+                    },
+                    "type": "array",
+                    "x-kubernetes-list-map-keys": [
+                      "requirementName"
+                    ],
+                    "x-kubernetes-list-type": "map"
+                  },
+                  "requiredSchemas": {
+                    "description": "RequiredSchemas is a list of OpenAPI schemas that must be fetched before\nthis function is called.",
+                    "items": {
+                      "description": "RequiredSchemaSelector selects a required OpenAPI schema.",
+                      "properties": {
+                        "apiVersion": {
+                          "description": "APIVersion of the resource kind whose schema is required, e.g. \"example.org/v1\".",
+                          "type": "string"
+                        },
+                        "kind": {
+                          "description": "Kind of resource whose schema is required, e.g. \"MyResource\".",
+                          "type": "string"
+                        },
+                        "requirementName": {
+                          "description": "RequirementName is the unique name to identify this required schema\nin the Required Schemas map in the function request.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "apiVersion",
+                        "kind",
+                        "requirementName"
+                      ],
+                      "type": "object"
                     },
                     "type": "array",
                     "x-kubernetes-list-map-keys": [
@@ -189,11 +249,18 @@
               }
             },
             "required": [
-              "functionRef",
               "step"
             ],
-            "type": "object"
+            "type": "object",
+            "x-kubernetes-validations": [
+              {
+                "message": "exactly one of functionRef or function must be provided",
+                "rule": "(has(self.functionRef) && !has(self.function)) || (has(self.function) && !has(self.functionRef))"
+              }
+            ]
           },
+          "maxItems": 99,
+          "minItems": 1,
           "type": "array",
           "x-kubernetes-list-map-keys": [
             "step"

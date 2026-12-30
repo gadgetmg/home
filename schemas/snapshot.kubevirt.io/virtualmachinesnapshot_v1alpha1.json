@@ -23,6 +23,30 @@
           "description": "This time represents the number of seconds we permit the vm snapshot\nto take. In case we pass this deadline we mark this snapshot\nas failed.\nDefaults to DefaultFailureDeadline - 5min",
           "type": "string"
         },
+        "overlayScratchSize": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "OverlayScratchSize overrides the size of the scratch volume holding the\ncopy-on-write overlays for the duration of an External mode snapshot.\nWhen not set, the size is derived from FailureDeadline, capped by the\nsize of the snapshotted disks.\nThis field can only be set when SnapshotMode is External",
+          "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+          "x-kubernetes-int-or-string": true,
+          "x-kubernetes-validations": [
+            {
+              "message": "overlayScratchSize must be greater than zero",
+              "rule": "!isQuantity(string(self)) || quantity(string(self)).isGreaterThan(quantity('0'))"
+            }
+          ]
+        },
+        "snapshotMode": {
+          "default": "Direct",
+          "description": "SnapshotMode selects the flow used to snapshot a running VM.\nOnly meaningful for online snapshots; offline snapshots are unaffected.\nExternal requires the ExternalVMSnapshot feature gate.\nDefaults to Direct",
+          "type": "string"
+        },
         "source": {
           "description": "TypedLocalObjectReference contains enough information to let you locate the\ntyped referenced object inside the same namespace.",
           "properties": {
@@ -50,7 +74,13 @@
       "required": [
         "source"
       ],
-      "type": "object"
+      "type": "object",
+      "x-kubernetes-validations": [
+        {
+          "message": "overlayScratchSize can only be set when snapshotMode is External",
+          "rule": "!has(self.overlayScratchSize) || (has(self.snapshotMode) && self.snapshotMode == 'External')"
+        }
+      ]
     },
     "status": {
       "description": "VirtualMachineSnapshotStatus is the status for a VirtualMachineSnapshot resource",

@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
+set: [pipefail]
 
 run: when_changed
 output: group
@@ -62,6 +63,7 @@ tasks:
     - '{{.KUBECTL}} diff -f crds/{{.ENV}}'
 
   bootstrap:
+    aliases: [default]
     desc: Bootstrap environment (ENV) with CRDs, Cilium, and Argo CD
     label: bootstrap {{.ENV}}
     deps: [hydrate]
@@ -80,6 +82,7 @@ tasks:
     - manifests/{{.ENV}}/argocd/batch_v1_job_argocd-redis-secret-init.yaml
     - manifests/{{.ENV}}/argocd/rbac.authorization.k8s.io_v1_*.yaml
     cmds:
+    - task: clusters:{{.ENV}}:up
     - task: crds
     - '{{.KUBECTL}} apply --server-side -f manifests/{{.ENV}}/cilium/v1_namespace_cilium-secrets.yaml'
     - '{{.KUBECTL}} apply --server-side -f manifests/{{.ENV}}/argocd/v1_namespace_argocd.yaml'
@@ -119,15 +122,7 @@ tasks:
     - yq -i '.includes.{{.APP}} = "{{.APP}}/tasks.yaml"' apps/Taskfile.yaml
 
   up:
-    aliases: [default]
-    desc: Bring up all apps in environment (ENV)
-    cmds:
-    - task: clusters:{{.ENV}}:up
-    - task: bootstrap
-    - task: deploy-all
-
-  deploy-all:
-    internal: true
+    desc: Deploy all apps in environment (ENV)
     vars:
       APPS:
         sh: find manifests/{{.ENV}} -maxdepth 1 -mindepth 1 -type d -printf '%P\n'

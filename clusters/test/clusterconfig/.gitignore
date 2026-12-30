@@ -1,0 +1,7 @@
+talosconfig
+production-production-controlplane-1.yaml
+production-production-controlplane-2.yaml
+production-production-controlplane-3.yaml
+test-test-controlplane-1.yaml
+test-test-controlplane-2.yaml
+test-test-controlplane-3.yaml

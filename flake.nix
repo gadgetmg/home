@@ -28,29 +28,11 @@
         system,
         ...
       }: let
-        talosctl = pkgs.talosctl.overrideAttrs (finalAttrs: prevAttrs: {
-          version = "1.14.0-alpha.2";
-          src = pkgs.fetchFromGitHub {
-            owner = "siderolabs";
-            repo = "talos";
-            tag = "v${finalAttrs.version}";
-            hash = "sha256-if9XR9d003mr+TIw8s4wPuNMovfzP+4aPh1kXvTBpyQ=";
-          };
-          vendorHash = "sha256-gi/pr9HaGwdwBeGB9XcetovPdp4FZvJZ5p/C4nnNY+8=";
-        });
+        talosctl = pkgs.talosctl;
         talhelper = inputs.talhelper.packages.${system}.default;
         kubectl = inputs.krew2nix.packages.${system}.kubectl;
       in {
-        devShells = let
-          kapp = pkgs.kapp.overrideAttrs {
-            patches = [
-              (pkgs.fetchpatch {
-                url = "https://github.com/carvel-dev/kapp/pull/1124.patch";
-                hash = "sha256-tm7oxtpenGpRbfkUkic5NqwhORUxGU7/HeRHVMupLww=";
-              })
-            ];
-          };
-        in {
+        devShells = {
           ci = with pkgs;
             mkShell {
               packages = [
@@ -68,6 +50,7 @@
             };
           default = with pkgs;
             mkShell {
+              CONTAINER_HOST = "unix:///run/podman/podman.sock";
               packages = [
                 age
                 argocd
@@ -103,6 +86,7 @@
                 kubeseal
                 kubevirt
                 kustomize
+                kyverno
                 pre-commit
                 qemu
                 renovate

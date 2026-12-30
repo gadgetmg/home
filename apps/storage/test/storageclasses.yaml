@@ -5,17 +5,15 @@ metadata:
   name: ssd-r1
   annotations:
     argocd.argoproj.io/sync-options: Force=true,Replace=true
-provisioner: linstor.csi.linbit.com
+provisioner: nfs.csi.k8s.io
 parameters:
-  linstor.csi.linbit.com/resourceGroup: ssd-r1
-  linstor.csi.linbit.com/storagePool: ssd
-  linstor.csi.linbit.com/layerList: drbd luks storage
-  linstor.csi.linbit.com/encryption: "true"
-  linstor.csi.linbit.com/allowRemoteVolumeAccess: "true"
-  property.linstor.csi.linbit.com/Aux/linstor.csi.linbit.com/evacuation-action: Delete
+  server: 10.5.255.254
+  share: /
 reclaimPolicy: Delete
+volumeBindingMode: Immediate
 allowVolumeExpansion: true
-volumeBindingMode: WaitForFirstConsumer
+mountOptions:
+- nfsvers=4.0
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.38.0/storageclass.json
 apiVersion: storage.k8s.io/v1
@@ -24,15 +22,12 @@ metadata:
   name: ssd-r2
   annotations:
     argocd.argoproj.io/sync-options: Force=true,Replace=true
-    storageclass.kubernetes.io/is-default-class: "true"
-provisioner: linstor.csi.linbit.com
+provisioner: nfs.csi.k8s.io
 parameters:
-  linstor.csi.linbit.com/autoPlace: "2"
-  linstor.csi.linbit.com/resourceGroup: ssd-r2
-  linstor.csi.linbit.com/storagePool: ssd
-  linstor.csi.linbit.com/layerList: drbd luks storage
-  linstor.csi.linbit.com/encryption: "true"
-  property.linstor.csi.linbit.com/Aux/linstor.csi.linbit.com/evacuation-action: None
+  server: 10.5.255.254
+  share: /
 reclaimPolicy: Delete
+volumeBindingMode: Immediate
 allowVolumeExpansion: true
-volumeBindingMode: WaitForFirstConsumer
+mountOptions:
+- nfsvers=4.0

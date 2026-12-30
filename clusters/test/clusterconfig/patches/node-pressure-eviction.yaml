@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.11/website/content/v1.11/schemas/config.schema.json
+machine:
+  kubelet:
+    extraConfig:
+      evictionHard:
+        nodefs.available: 1Gi
+        imagefs.available: 1Gi
+      evictionMinimumReclaim:
+        nodefs.available: 2Gi
+        imagefs.available: 2Gi

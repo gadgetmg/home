@@ -14,3 +14,5 @@ tasks:
   prereqs:
     deps:
     - :piraeus-operator
+    - :csi-driver-smb
+    - :csi-driver-nfs

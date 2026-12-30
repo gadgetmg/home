@@ -19,7 +19,7 @@
           "description": "attachMetadata defines additional metadata which is added to the\ndiscovered targets.\n\nIt requires Prometheus >= v2.37.0.",
           "properties": {
             "node": {
-              "description": "node when set to true, Prometheus attaches node metadata to the discovered\ntargets.\n\nThe Prometheus service account must have the `list` and `watch`\npermissions on the `Nodes` objects.",
+              "description": "node when set to true, Prometheus attaches node metadata to the discovered\ntargets.\n\nThe Prometheus service account must have the `list` and `watch`\npermissions on the `Nodes` objects.\n\nNode metadata labels are not automatically added to scraped metrics. They are\nexposed as `__meta_kubernetes_node_*` labels and can be copied to timeseries\nwith relabeling configuration.",
               "type": "boolean"
             }
           },
@@ -40,7 +40,7 @@
             "description": "Endpoint defines an endpoint serving Prometheus metrics to be scraped by\nPrometheus.",
             "properties": {
               "authorization": {
-                "description": "authorization configures the Authorization header credentials to use when\nscraping the target.\n\nCannot be set at the same time as `basicAuth`, or `oauth2`.",
+                "description": "authorization configures the Authorization header credentials used by\nthe client.\n\nCannot be set at the same time as `basicAuth`, `bearerTokenSecret` or `oauth2`.",
                 "properties": {
                   "credentials": {
                     "description": "credentials defines a key of a Secret in the namespace that contains the credentials for authentication.",
@@ -73,7 +73,7 @@
                 "type": "object"
               },
               "basicAuth": {
-                "description": "basicAuth defines the Basic Authentication credentials to use when\nscraping the target.\n\nCannot be set at the same time as `authorization`, or `oauth2`.",
+                "description": "basicAuth defines the Basic Authentication credentials used by the\nclient.\n\nCannot be set at the same time as `authorization`, `bearerTokenSecret` or `oauth2`.",
                 "properties": {
                   "password": {
                     "description": "password defines a key of a Secret containing the password for\nauthentication.",
@@ -129,7 +129,7 @@
                 "type": "string"
               },
               "bearerTokenSecret": {
-                "description": "bearerTokenSecret defines a key of a Secret containing the bearer\ntoken for scraping targets. The secret needs to be in the same namespace\nas the ServiceMonitor object and readable by the Prometheus Operator.\n\nDeprecated: use `authorization` instead.",
+                "description": "bearerTokenSecret defines a key of a Secret containing the bearer token\nused by the client for authentication. The secret needs to be in the\nsame namespace as the custom resource and readable by the Prometheus\nOperator.\n\nCannot be set at the same time as `authorization`, `basicAuth` or `oauth2`.\n\nDeprecated: use `authorization` instead.",
                 "properties": {
                   "key": {
                     "description": "The key of the secret to select from.  Must be a valid secret key.",
@@ -152,7 +152,7 @@
                 "x-kubernetes-map-type": "atomic"
               },
               "enableHttp2": {
-                "description": "enableHttp2 can be used to disable HTTP2 when scraping the target.",
+                "description": "enableHttp2 can be used to disable HTTP2.",
                 "type": "boolean"
               },
               "filterRunning": {
@@ -160,7 +160,7 @@
                 "type": "boolean"
               },
               "followRedirects": {
-                "description": "followRedirects defines whether the scrape requests should follow HTTP\n3xx redirects.",
+                "description": "followRedirects defines whether the client should follow HTTP 3xx\nredirects.",
                 "type": "boolean"
               },
               "honorLabels": {
@@ -249,7 +249,7 @@
                 "type": "string"
               },
               "oauth2": {
-                "description": "oauth2 defines the OAuth2 settings to use when scraping the target.\n\nIt requires Prometheus >= 2.27.0.\n\nCannot be set at the same time as `authorization`, or `basicAuth`.",
+                "description": "oauth2 defines the OAuth2 settings used by the client.\n\nIt requires Prometheus >= 2.27.0.\n\nCannot be set at the same time as `authorization`, `basicAuth` or `bearerTokenSecret`.",
                 "properties": {
                   "clientId": {
                     "description": "clientId defines a key of a Secret or ConfigMap containing the\nOAuth2 client's ID.",
@@ -547,7 +547,7 @@
                   },
                   "tokenUrl": {
                     "description": "tokenUrl defines the URL to fetch the token from.",
-                    "minLength": 1,
+                    "pattern": "^(http|https)://.+$",
                     "type": "string"
                   }
                 },
@@ -573,7 +573,7 @@
                 "type": "string"
               },
               "port": {
-                "description": "port defines the name of the Service port which this endpoint refers to.\n\nIt takes precedence over `targetPort`.",
+                "description": "port defines the name of the Service port which this endpoint refers to\n(e.g. `.spec.ports[].name`).\n\nIt takes precedence over `targetPort`.",
                 "type": "string"
               },
               "proxyConnectHeader": {
@@ -708,11 +708,11 @@
                     "type": "string"
                   }
                 ],
-                "description": "targetPort defines the name or number of the target port of the `Pod` object behind the\nService. The port must be specified with the container's port property.",
+                "description": "targetPort defines the name or number of a container port on Pods selected\nby the Service.\nIf a name, it matches against `.spec.containers[].ports[].name` of the Pods.\nIf a number, it matches against `.spec.containers[].ports[].containerPort` of the Pods.",
                 "x-kubernetes-int-or-string": true
               },
               "tlsConfig": {
-                "description": "tlsConfig defines the TLS configuration to use when scraping the target.",
+                "description": "tlsConfig defines TLS configuration used by the client.",
                 "properties": {
                   "ca": {
                     "description": "ca defines the Certificate authority used when verifying server certificates.",
@@ -982,6 +982,10 @@
         },
         "scrapeClassicHistograms": {
           "description": "scrapeClassicHistograms defines whether to scrape a classic histogram that is also exposed as a native histogram.\nIt requires Prometheus >= v2.45.0.\n\nNotice: `scrapeClassicHistograms` corresponds to the `always_scrape_classic_histograms` field in the Prometheus configuration.",
+          "type": "boolean"
+        },
+        "scrapeNativeHistograms": {
+          "description": "scrapeNativeHistograms defines whether to enable scraping of native histograms.\nIt requires Prometheus >= v3.8.0.",
           "type": "boolean"
         },
         "scrapeProtocols": {

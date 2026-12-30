@@ -39,6 +39,14 @@
           },
           "type": "object"
         },
+        "engine": {
+          "description": "Engine selects Redis or Valkey. Omitted or empty means Redis (historical behavior).",
+          "enum": [
+            "Redis",
+            "Valkey"
+          ],
+          "type": "string"
+        },
         "labelWhitelist": {
           "items": {
             "type": "string"
@@ -1417,6 +1425,9 @@
                 }
               },
               "type": "object"
+            },
+            "disableMasterRollout": {
+              "type": "boolean"
             },
             "disablePodDisruptionBudget": {
               "type": "boolean"
@@ -5821,6 +5832,10 @@
               "type": "string"
             },
             "replicas": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "reservedPodMemoryPercent": {
               "format": "int32",
               "type": "integer"
             },

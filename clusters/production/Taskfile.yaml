@@ -2,7 +2,7 @@
 version: "3"
 
 env:
-  TALOSCONFIG: '{{.TASKFILE_DIR}}/clusterconfig/talosconfig'
+  TALOSCONFIG: clusterconfig/talosconfig
 
 tasks:
   genconfig:

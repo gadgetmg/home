@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
-
 includes:
   actual: actual/tasks.yaml
   argocd: argocd/tasks.yaml
@@ -14,6 +13,7 @@ includes:
   crossplane: crossplane/tasks.yaml
   crossplane-keycloak: crossplane-keycloak/tasks.yaml
   csi-driver-smb: csi-driver-smb/tasks.yaml
+  csi-driver-nfs: csi-driver-nfs/tasks.yaml
   csi-snapshotter: csi-snapshotter/tasks.yaml
   default-namespace: default-namespace/tasks.yaml
   external-dns: external-dns/tasks.yaml

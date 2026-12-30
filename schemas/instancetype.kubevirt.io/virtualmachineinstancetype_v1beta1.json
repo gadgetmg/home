@@ -51,7 +51,7 @@
               "description": "NUMA allows specifying settings for the guest NUMA topology",
               "properties": {
                 "guestMappingPassthrough": {
-                  "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.",
+                  "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.\nIt is not supported on a VMI with dedicatedCPUPlacement while the CPUsWithDRA feature gate is enabled, because the\nhost CPUs are then assigned by the DRA driver instead of by kubelet's CPU manager.",
                   "type": "object"
                 }
               },
@@ -78,7 +78,7 @@
           "items": {
             "properties": {
               "claimName": {
-                "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                 "type": "string"
               },
               "deviceName": {
@@ -90,7 +90,7 @@
                 "type": "string"
               },
               "requestName": {
-                "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                 "type": "string"
               },
               "tag": {
@@ -135,7 +135,7 @@
           "items": {
             "properties": {
               "claimName": {
-                "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                 "type": "string"
               },
               "deviceName": {
@@ -146,7 +146,7 @@
                 "type": "string"
               },
               "requestName": {
-                "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                 "type": "string"
               },
               "tag": {
@@ -178,7 +178,7 @@
           "type": "string"
         },
         "launchSecurity": {
-          "description": "Optionally defines the LaunchSecurity to be used by the instancetype.",
+          "description": "Optionally defines the LaunchSecurity to be used by the instancetype.\n\nDeprecated: Will be removed with v1beta2 or v1",
           "properties": {
             "sev": {
               "description": "AMD Secure Encrypted Virtualization (SEV).",

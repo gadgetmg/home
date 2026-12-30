@@ -9,3 +9,6 @@ includes:
     vars:
       APP: default-namespace
       ENVS_ROOT: .
+
+tasks:
+  prereqs: ''

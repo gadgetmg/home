@@ -5,6 +5,7 @@ metadata:
     app.kubernetes.io/instance: kyverno
     app.kubernetes.io/part-of: kyverno
     rbac.kyverno.io/aggregate-to-background-controller: "true"
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
   name: kyverno:list-clients
 rules:
 - apiGroups:
@@ -14,3 +15,5 @@ rules:
   - clients
   verbs:
   - list
+  - get
+  - watch

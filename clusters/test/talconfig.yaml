@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/budimanjojo/talhelper/v3.1.17/pkg/config/schemas/talconfig.json
+clusterName: test
+# renovate: datasource=github-releases depName=siderolabs/talos
+talosVersion: v1.14.7
+# renovate: datasource=github-releases depName=kubernetes/kubernetes
+kubernetesVersion: v1.37.3
+endpoint: https://10.5.0.2:6443
+nodes:
+- hostname: test-controlplane-1
+  ipAddress: 10.5.0.2
+  installDisk: /dev/null
+  controlPlane: true
+  nodeLabels:
+    seigra.net/storage: "true"
+- hostname: test-controlplane-2
+  ipAddress: 10.5.0.3
+  installDisk: /dev/null
+  controlPlane: true
+  nodeLabels:
+    seigra.net/storage: "true"
+- hostname: test-controlplane-3
+  ipAddress: 10.5.0.4
+  installDisk: /dev/null
+  controlPlane: true
+  nodeLabels:
+    seigra.net/storage: "true"
+allowSchedulingOnControlPlanes: true
+controlPlane:
+  patches:
+  - '@clusterconfig/patches/containerd-config.yaml'
+  - '@clusterconfig/patches/disable-proxy.yaml'
+  - '@clusterconfig/patches/metrics-scraping.yaml'
+  - '@clusterconfig/patches/no-cni.yaml'
+  - '@clusterconfig/patches/oidc.yaml'
+  - '@clusterconfig/patches/parallel-image-pulls.yaml'
+  - '@clusterconfig/patches/pod-security.yaml'
+  - '@clusterconfig/patches/registry-mirrors.yaml'
+  - '@clusterconfig/patches/node-pressure-eviction.yaml'
+  - '@clusterconfig/patches/etcd-max-request-bytes.yaml'

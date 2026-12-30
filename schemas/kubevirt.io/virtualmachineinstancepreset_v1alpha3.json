@@ -182,7 +182,7 @@
                   "description": "NUMA allows specifying settings for the guest NUMA topology",
                   "properties": {
                     "guestMappingPassthrough": {
-                      "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.",
+                      "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.\nIt is not supported on a VMI with dedicatedCPUPlacement while the CPUsWithDRA feature gate is enabled, because the\nhost CPUs are then assigned by the DRA driver instead of by kubelet's CPU manager.",
                       "type": "object"
                     }
                   },
@@ -290,7 +290,7 @@
                         "type": "integer"
                       },
                       "cache": {
-                        "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
+                        "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\ndirectsync: Guest I/O bypasses the host page cache and is written to the physical medium synchronously.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
                         "type": "string"
                       },
                       "cdrom": {
@@ -419,7 +419,7 @@
                   "items": {
                     "properties": {
                       "claimName": {
-                        "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                        "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                         "type": "string"
                       },
                       "deviceName": {
@@ -431,7 +431,7 @@
                         "type": "string"
                       },
                       "requestName": {
-                        "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                        "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                         "type": "string"
                       },
                       "tag": {
@@ -476,7 +476,7 @@
                   "items": {
                     "properties": {
                       "claimName": {
-                        "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                        "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                         "type": "string"
                       },
                       "deviceName": {
@@ -487,7 +487,7 @@
                         "type": "string"
                       },
                       "requestName": {
-                        "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                        "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                         "type": "string"
                       },
                       "tag": {
@@ -624,12 +624,46 @@
                         "description": "DeprecatedPasst is an alias to the deprecated Passt interface,\nplease refer to Kubevirt user guide for alternatives.\nDeprecated: Removed in v1.3",
                         "type": "object"
                       },
+                      "passtBinding": {
+                        "description": "InterfacePasstBinding connects to a given network using passt usermode networking.",
+                        "type": "object"
+                      },
                       "pciAddress": {
                         "description": "If specified, the virtual network interface will be placed on the guests pci address with the specified PCI address. For example: 0000:81:01.10",
                         "type": "string"
                       },
+                      "portRanges": {
+                        "description": "List of port ranges to be forwarded to the virtual machine.\nMutually exclusive with ports. Only supported on masquerade interfaces.\nThis feature is in Alpha.",
+                        "items": {
+                          "description": "PortRange represents a range of ports to be forwarded to the virtual machine.\nAll fields are mandatory.",
+                          "properties": {
+                            "end": {
+                              "description": "Last port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.\nMust be greater than or equal to start.",
+                              "format": "int32",
+                              "type": "integer"
+                            },
+                            "protocol": {
+                              "description": "Required. Must be UDP or TCP.",
+                              "type": "string"
+                            },
+                            "start": {
+                              "description": "First port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.",
+                              "format": "int32",
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "end",
+                            "protocol",
+                            "start"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array",
+                        "x-kubernetes-list-type": "atomic"
+                      },
                       "ports": {
-                        "description": "List of ports to be forwarded to the virtual machine.",
+                        "description": "List of ports to be forwarded to the virtual machine.\nMutually exclusive with portRanges.",
                         "items": {
                           "description": "Port represents a port to expose from the virtual machine.\nDefault protocol TCP.\nThe port field is mandatory",
                           "properties": {
@@ -924,6 +958,7 @@
                           "type": "object"
                         },
                         "enabled": {
+                          "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
                           "type": "boolean"
                         }
                       },
@@ -932,9 +967,29 @@
                     "tlbflush": {
                       "description": "TLBFlush improves performances in overcommited environments. Requires vpindex.\nDefaults to the machine type setting.",
                       "properties": {
+                        "direct": {
+                          "description": "Direct allows sending the TLB flush command directly to the hypervisor.\nIt can be useful to optimize performance in nested virtualization cases, such as Windows VBS.",
+                          "properties": {
+                            "enabled": {
+                              "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
+                              "type": "boolean"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "enabled": {
                           "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
                           "type": "boolean"
+                        },
+                        "extended": {
+                          "description": "Extended allows the guest to execute partial TLB flushes. It can be helpful for general purpose workloads.",
+                          "properties": {
+                            "enabled": {
+                              "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
+                              "type": "boolean"
+                            }
+                          },
+                          "type": "object"
                         }
                       },
                       "type": "object"
@@ -1220,9 +1275,44 @@
                   "description": "MaxGuest allows to specify the maximum amount of memory which is visible inside the Guest OS.\nThe delta between MaxGuest and Guest is the amount of memory that can be hot(un)plugged.",
                   "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
                   "x-kubernetes-int-or-string": true
+                },
+                "reservedOverhead": {
+                  "description": "ReservedOverhead configures the memory overhead applied to a VM\nand its characteristics.",
+                  "properties": {
+                    "addedOverhead": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "AddedOverhead determines the memory overhead that will be reserved\nfor the VM. It increases the virt-launcher pod memory limit.",
+                      "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                      "x-kubernetes-int-or-string": true
+                    },
+                    "memLock": {
+                      "description": "RequiresLock determines whether the VM's and its overhead memory\nneed to be locked or not. It is a common practice to enable this\nif vDPA, VFIO or any other specialized hardware that depends on\nDMA is being used by the VM.\nFalse - (Default) memory lock RLimits are not modified.\nTrue - Memory lock RLimits will be updated to consider VM memory\n       size and memory overhead",
+                      "enum": [
+                        "NotRequired",
+                        "Required"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
                 }
               },
               "type": "object"
+            },
+            "rebootPolicy": {
+              "description": "RebootPolicy specifies how the guest should behave on reboot.\nReboot (default): The guest is allowed to reboot silently.\nTerminate: The VMI will be terminated on guest reboot, allowing\nhigher level controllers (such as the VM controller) to recreate\nthe VMI with any updated configuration such as boot order changes.",
+              "enum": [
+                "Reboot",
+                "Terminate"
+              ],
+              "type": "string"
             },
             "resources": {
               "description": "Resources describes the Compute Resources required by this vmi.",

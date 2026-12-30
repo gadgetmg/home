@@ -47,7 +47,14 @@
           "x-kubernetes-map-type": "atomic"
         },
         "targetReadinessPolicy": {
+          "default": "WaitGracePeriod",
           "description": "TargetReadinessPolicy defines how to handle the restore in case\nthe target is not ready",
+          "enum": [
+            "StopTarget",
+            "WaitGracePeriod",
+            "FailImmediate",
+            "WaitEventually"
+          ],
           "type": "string"
         },
         "virtualMachineSnapshotName": {

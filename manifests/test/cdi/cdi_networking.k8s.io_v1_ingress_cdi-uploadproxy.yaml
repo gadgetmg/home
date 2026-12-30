@@ -3,12 +3,10 @@ kind: Ingress
 metadata:
   annotations:
     ingress.cilium.io/tls-passthrough: enabled
+    lbipam.cilium.io/ips: 10.5.0.56
   name: cdi-uploadproxy
   namespace: cdi
 spec:
-  infrastructure:
-    annotations:
-      lbipam.cilium.io/ips: 10.5.0.56
   ingressClassName: cilium
   rules:
   - host: cdi-uploadproxy.10.5.0.56.nip.io

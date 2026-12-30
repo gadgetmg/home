@@ -1,0 +1,318 @@
+{
+  "description": "VirtualMachineBackup defines the operation of backing up a VM",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "VirtualMachineBackupSpec is the spec for a VirtualMachineBackup resource",
+      "properties": {
+        "forceFullBackup": {
+          "description": "ForceFullBackup indicates that a full backup is desired",
+          "type": "boolean"
+        },
+        "mode": {
+          "description": "Mode specifies the way the backup output will be recieved",
+          "enum": [
+            "Push",
+            "Pull"
+          ],
+          "type": "string"
+        },
+        "pvcName": {
+          "description": "PvcName required in push mode. Specifies the name of the PVC\nwhere the backup output will be stored",
+          "type": "string"
+        },
+        "skipQuiesce": {
+          "description": "SkipQuiesce indicates whether the VM's filesystem shoule not be quiesced before the backup",
+          "type": "boolean"
+        },
+        "source": {
+          "description": "Source specifies the backup source - either a VirtualMachine or a VirtualMachineBackupTracker.\nWhen Kind is VirtualMachine: performs a backup of the specified VM.\nWhen Kind is VirtualMachineBackupTracker: uses the tracker to get the source VM\nand the base checkpoint for incremental backup. The tracker will be updated\nwith the new checkpoint after backup completion.",
+          "properties": {
+            "apiGroup": {
+              "description": "APIGroup is the group for the resource being referenced.\nIf APIGroup is not specified, the specified Kind must be in the core API group.\nFor any other third-party types, APIGroup is required.",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Kind is the type of resource being referenced",
+              "type": "string"
+            },
+            "name": {
+              "description": "Name is the name of resource being referenced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object",
+          "x-kubernetes-map-type": "atomic",
+          "x-kubernetes-validations": [
+            {
+              "message": "apiGroup is required",
+              "rule": "has(self.apiGroup)"
+            },
+            {
+              "message": "apiGroup must be kubevirt.io or backup.kubevirt.io",
+              "rule": "!has(self.apiGroup) || self.apiGroup == 'kubevirt.io' || self.apiGroup == 'backup.kubevirt.io'"
+            },
+            {
+              "message": "kind must be VirtualMachine for kubevirt.io or VirtualMachineBackupTracker for backup.kubevirt.io",
+              "rule": "!has(self.apiGroup) || (self.apiGroup == 'kubevirt.io' && self.kind == 'VirtualMachine') || (self.apiGroup == 'backup.kubevirt.io' && self.kind == 'VirtualMachineBackupTracker')"
+            },
+            {
+              "message": "name is required",
+              "rule": "self.name != ''"
+            }
+          ]
+        },
+        "tokenSecretRef": {
+          "description": "TokenSecretRef is the name of the secret that\nwill be used to pull the backup from an associated endpoint",
+          "type": "string"
+        },
+        "ttlDuration": {
+          "description": "TtlDuration limits the lifetime of a pull mode backup and its export\nIf this field is set, after this duration has passed from counting from CreationTimestamp,\nthe backup is eligible to be automatically considered as complete.\nIf this field is omitted, a reasonable default is applied.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object",
+      "x-kubernetes-validations": [
+        {
+          "message": "spec is immutable after creation",
+          "rule": "self == oldSelf"
+        },
+        {
+          "message": "pvcName is required",
+          "rule": "has(self.pvcName) && self.pvcName != \"\""
+        },
+        {
+          "message": "tokenSecretRef is required when mode is Pull",
+          "rule": "!has(self.mode) || self.mode != 'Pull' || (has(self.tokenSecretRef) && self.tokenSecretRef != \"\")"
+        }
+      ]
+    },
+    "status": {
+      "description": "VirtualMachineBackupStatus is the status for a VirtualMachineBackup resource",
+      "properties": {
+        "checkpointName": {
+          "description": "CheckpointName the name of the checkpoint created for the current backup",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "description": "Condition contains details for one aspect of the current state of this API Resource.",
+            "properties": {
+              "lastTransitionTime": {
+                "description": "lastTransitionTime is the last time the condition transitioned from one status to another.\nThis should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "message": {
+                "description": "message is a human readable message indicating details about the transition.\nThis may be an empty string.",
+                "maxLength": 32768,
+                "type": "string"
+              },
+              "observedGeneration": {
+                "description": "observedGeneration represents the .metadata.generation that the condition was set based upon.\nFor instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date\nwith respect to the current state of the instance.",
+                "format": "int64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "description": "reason contains a programmatic identifier indicating the reason for the condition's last transition.\nProducers of specific condition types may define expected values and meanings for this field,\nand whether the values are considered a guaranteed API.\nThe value should be a CamelCase string.\nThis field may not be empty.",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$",
+                "type": "string"
+              },
+              "status": {
+                "description": "status of the condition, one of True, False, Unknown.",
+                "enum": [
+                  "True",
+                  "False",
+                  "Unknown"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "description": "type of condition in CamelCase or in foo.example.com/CamelCase.",
+                "maxLength": 316,
+                "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lastTransitionTime",
+              "message",
+              "reason",
+              "status",
+              "type"
+            ],
+            "type": "object"
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "type"
+          ],
+          "x-kubernetes-list-type": "map"
+        },
+        "includedVolumes": {
+          "description": "IncludedVolumes lists the volumes that were included in the backup",
+          "items": {
+            "description": "BackupVolumeInfo contains information about a volume included in a backup",
+            "properties": {
+              "type": {
+                "description": "Type is how the volume was backed up, either Full or Incremental",
+                "type": "string",
+                "x-kubernetes-validations": [
+                  {
+                    "message": "type must be Full or Incremental",
+                    "rule": "self in ['Full', 'Incremental']"
+                  }
+                ]
+              },
+              "volumeName": {
+                "description": "VolumeName is the volume name from VMI spec",
+                "type": "string"
+              }
+            },
+            "required": [
+              "volumeName"
+            ],
+            "type": "object"
+          },
+          "maxItems": 256,
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
+        },
+        "links": {
+          "description": "Links exposes internal (in-cluster) and external (Ingress/Route) endpoints\nfor pull-mode backups, each with a CA certificate and per-volume URLs.\nContains per-volume data and map endpoint URLs for each network path.",
+          "properties": {
+            "external": {
+              "description": "External contains endpoints reachable from outside the cluster",
+              "properties": {
+                "cert": {
+                  "description": "Cert is the CA certificate bundle for TLS verification.\nIt may be empty for external links.",
+                  "type": "string"
+                },
+                "volumes": {
+                  "description": "Volumes lists the data and map endpoints for each backed-up volume",
+                  "items": {
+                    "description": "BackupVolumeLink contains the data and map endpoint URLs for a single volume",
+                    "properties": {
+                      "dataEndpoint": {
+                        "description": "DataEndpoint is the URL for reading backup data",
+                        "type": "string"
+                      },
+                      "mapEndpoint": {
+                        "description": "MapEndpoint is the URL for reading the changed block map",
+                        "type": "string"
+                      },
+                      "volumeName": {
+                        "description": "VolumeName identifies the volume these endpoints belong to",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dataEndpoint",
+                      "mapEndpoint",
+                      "volumeName"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "x-kubernetes-list-map-keys": [
+                    "volumeName"
+                  ],
+                  "x-kubernetes-list-type": "map"
+                }
+              },
+              "required": [
+                "cert"
+              ],
+              "type": "object"
+            },
+            "internal": {
+              "description": "Internal contains endpoints reachable from within the cluster",
+              "properties": {
+                "cert": {
+                  "description": "Cert is the CA certificate bundle for TLS verification.\nIt may be empty for external links.",
+                  "type": "string"
+                },
+                "volumes": {
+                  "description": "Volumes lists the data and map endpoints for each backed-up volume",
+                  "items": {
+                    "description": "BackupVolumeLink contains the data and map endpoint URLs for a single volume",
+                    "properties": {
+                      "dataEndpoint": {
+                        "description": "DataEndpoint is the URL for reading backup data",
+                        "type": "string"
+                      },
+                      "mapEndpoint": {
+                        "description": "MapEndpoint is the URL for reading the changed block map",
+                        "type": "string"
+                      },
+                      "volumeName": {
+                        "description": "VolumeName identifies the volume these endpoints belong to",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dataEndpoint",
+                      "mapEndpoint",
+                      "volumeName"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "x-kubernetes-list-map-keys": [
+                    "volumeName"
+                  ],
+                  "x-kubernetes-list-type": "map"
+                }
+              },
+              "required": [
+                "cert"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "startTimestamp": {
+          "description": "StartTimestamp is the timestamp when the backup started",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "spec"
+  ],
+  "type": "object",
+  "x-kubernetes-group-version-kind": [
+    {
+      "kind": [
+        "VirtualMachineBackup"
+      ],
+      "version": "v1beta1",
+      "group": "backup.kubevirt.io"
+    }
+  ],
+  "$schema": "http://json-schema.org/schema#"
+}

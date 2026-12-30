@@ -1,0 +1,76 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedGeneratingPolicy
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
+  labels:
+    app.kubernetes.io/component: keycloak
+    app.kubernetes.io/instance: harbor
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/part-of: harbor
+  name: keycloak-harbor
+  namespace: harbor
+spec:
+  evaluation:
+    generateExisting:
+      enabled: true
+    synchronize:
+      enabled: true
+  generate:
+  - template:
+      interpolate: cel
+      value: |
+        apiVersion: v1
+        kind: Secret
+        metadata:
+          name: harbor-config-override
+        type: Opaque
+        stringData:
+          CONFIG_OVERWRITE_JSON: (( variables.configOverrideJson ))
+  matchConditions:
+  - expression: object.metadata.name == 'harbor'
+    name: harbor-client
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - openidclient.keycloak.m.crossplane.io
+      apiVersions:
+      - v1alpha1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - clients
+  variables:
+  - expression: object.spec.writeConnectionSecretToRef.name
+    name: secretName
+  - expression: string(base64.decode(resource.Get("v1", "secrets", variables.secretName).data["attribute.client_secret"]))
+    name: clientSecret
+  - expression: resource.Get("v1", "configmaps", "harbor-config-override-template")
+    name: client
+  - expression: |-
+      json.marshal({
+        "auth_mode": variables.client.data.auth_mode,
+        "primary_auth_mode": variables.client.data.primary_auth_mode,
+        "project_creation_restriction": variables.client.data.project_creation_restriction,
+        "read_only": bool(variables.client.data.read_only),
+        "token_expiration": int(variables.client.data.token_expiration),
+        "oidc_name": variables.client.data.oidc_name,
+        "oidc_endpoint": variables.client.data.oidc_endpoint,
+        "oidc_extra_redirect_parms": json.unmarshal(variables.client.data.oidc_extra_redirect_parms),
+        "oidc_client_id": variables.client.data.oidc_client_id,
+        "oidc_client_secret": variables.clientSecret,
+        "oidc_groups_claim": variables.client.data.oidc_groups_claim,
+        "oidc_admin_group": variables.client.data.oidc_admin_group,
+        "oidc_scope": variables.client.data.oidc_scope,
+        "oidc_verify_cert": bool(variables.client.data.oidc_verify_cert),
+        "oidc_auto_onboard": bool(variables.client.data.oidc_auto_onboard),
+        "oidc_user_claim": variables.client.data.oidc_user_claim,
+        "robot_token_duration": int(variables.client.data.robot_token_duration),
+        "robot_name_prefix": variables.client.data.robot_name_prefix,
+        "audit_log_forward_endpoint": variables.client.data.audit_log_forward_endpoint,
+        "skip_audit_log_database": bool(variables.client.data.skip_audit_log_database),
+        "scanner_skip_update_pulltime": bool(variables.client.data.scanner_skip_update_pulltime),
+        "banner_message": variables.client.data.banner_message
+      })
+    name: configOverrideJson

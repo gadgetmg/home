@@ -49,6 +49,10 @@
               "description": "The maximum time a user has to use a user-generated permit before it expires.",
               "type": "string"
             },
+            "adminPermissionsEnabled": {
+              "description": "Enables the use of fine grained permissions v2",
+              "type": "boolean"
+            },
             "adminTheme": {
               "description": "Used for the admin console.",
               "type": "string"
@@ -196,6 +200,10 @@
                     "description": "What hashing algorithm should be used to generate the OTP, Valid options are HmacSHA1,HmacSHA256 and HmacSHA512. Defaults to HmacSHA1.\nWhat hashing algorithm should be used to generate the OTP.",
                     "type": "string"
                   },
+                  "codeReusable": {
+                    "description": "Possibility to use the same OTP code again after successful authentication. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "digits": {
                     "description": "How many digits the OTP have. Defaults to 6.",
                     "type": "number"
@@ -267,6 +275,9 @@
                   "bruteForceDetection": {
                     "items": {
                       "properties": {
+                        "bruteForceStrategy": {
+                          "type": "string"
+                        },
                         "failureResetTimeSeconds": {
                           "description": "When will failure count be reset?",
                           "type": "number"
@@ -276,6 +287,10 @@
                         },
                         "maxLoginFailures": {
                           "description": "How many failures before wait is triggered.",
+                          "type": "number"
+                        },
+                        "maxTemporaryLockouts": {
+                          "description": "How many temporary lockouts are permitted before a user is permanently locked out. permanent_lockout needs to be true. Defaults to 0",
                           "type": "number"
                         },
                         "minimumQuickLoginWaitSeconds": {
@@ -347,6 +362,10 @@
             "smtpServer": {
               "items": {
                 "properties": {
+                  "allowUtf8": {
+                    "description": "When true, allows UTF-8 in the local part of the email address. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "auth": {
                     "description": "Enables authentication to the SMTP server. Cannot be set alongside token_auth. This block supports the following arguments:",
                     "items": {
@@ -480,6 +499,10 @@
               "description": "Similar to sso_session_max_lifespan, but used when a user clicks \"Remember Me\". If not set, Keycloak will default to the value of sso_session_max_lifespan.",
               "type": "string"
             },
+            "terraformDeletionProtection": {
+              "description": "When set to true, the realm cannot be deleted. Defaults to false.",
+              "type": "boolean"
+            },
             "userManagedAccess": {
               "description": "When true, users are allowed to manage their own resources. Defaults to false.",
               "type": "boolean"
@@ -523,6 +546,10 @@
                     },
                     "type": "array",
                     "x-kubernetes-list-type": "set"
+                  },
+                  "passwordlessPasskeysEnabled": {
+                    "description": "When true, Keycloak will enable passwordless passkey support. This attribute is only valid inside a web_authn_passwordless_policy block and requires a Keycloak version that supports passwordless passkeys. Defaults to false.\nEnable passkeys for passwordless WebAuthn authentication",
+                    "type": "boolean"
                   },
                   "relyingPartyEntityName": {
                     "description": "A human-readable server name for the WebAuthn Relying Party. Defaults to keycloak.",
@@ -655,6 +682,10 @@
             "actionTokenGeneratedByUserLifespan": {
               "description": "The maximum time a user has to use a user-generated permit before it expires.",
               "type": "string"
+            },
+            "adminPermissionsEnabled": {
+              "description": "Enables the use of fine grained permissions v2",
+              "type": "boolean"
             },
             "adminTheme": {
               "description": "Used for the admin console.",
@@ -803,6 +834,10 @@
                     "description": "What hashing algorithm should be used to generate the OTP, Valid options are HmacSHA1,HmacSHA256 and HmacSHA512. Defaults to HmacSHA1.\nWhat hashing algorithm should be used to generate the OTP.",
                     "type": "string"
                   },
+                  "codeReusable": {
+                    "description": "Possibility to use the same OTP code again after successful authentication. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "digits": {
                     "description": "How many digits the OTP have. Defaults to 6.",
                     "type": "number"
@@ -874,6 +909,9 @@
                   "bruteForceDetection": {
                     "items": {
                       "properties": {
+                        "bruteForceStrategy": {
+                          "type": "string"
+                        },
                         "failureResetTimeSeconds": {
                           "description": "When will failure count be reset?",
                           "type": "number"
@@ -883,6 +921,10 @@
                         },
                         "maxLoginFailures": {
                           "description": "How many failures before wait is triggered.",
+                          "type": "number"
+                        },
+                        "maxTemporaryLockouts": {
+                          "description": "How many temporary lockouts are permitted before a user is permanently locked out. permanent_lockout needs to be true. Defaults to 0",
                           "type": "number"
                         },
                         "minimumQuickLoginWaitSeconds": {
@@ -954,6 +996,10 @@
             "smtpServer": {
               "items": {
                 "properties": {
+                  "allowUtf8": {
+                    "description": "When true, allows UTF-8 in the local part of the email address. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "auth": {
                     "description": "Enables authentication to the SMTP server. Cannot be set alongside token_auth. This block supports the following arguments:",
                     "items": {
@@ -1093,6 +1139,10 @@
               "description": "Similar to sso_session_max_lifespan, but used when a user clicks \"Remember Me\". If not set, Keycloak will default to the value of sso_session_max_lifespan.",
               "type": "string"
             },
+            "terraformDeletionProtection": {
+              "description": "When set to true, the realm cannot be deleted. Defaults to false.",
+              "type": "boolean"
+            },
             "userManagedAccess": {
               "description": "When true, users are allowed to manage their own resources. Defaults to false.",
               "type": "boolean"
@@ -1136,6 +1186,10 @@
                     },
                     "type": "array",
                     "x-kubernetes-list-type": "set"
+                  },
+                  "passwordlessPasskeysEnabled": {
+                    "description": "When true, Keycloak will enable passwordless passkey support. This attribute is only valid inside a web_authn_passwordless_policy block and requires a Keycloak version that supports passwordless passkeys. Defaults to false.\nEnable passkeys for passwordless WebAuthn authentication",
+                    "type": "boolean"
                   },
                   "relyingPartyEntityName": {
                     "description": "A human-readable server name for the WebAuthn Relying Party. Defaults to keycloak.",
@@ -1337,6 +1391,10 @@
               "description": "The maximum time a user has to use a user-generated permit before it expires.",
               "type": "string"
             },
+            "adminPermissionsEnabled": {
+              "description": "Enables the use of fine grained permissions v2",
+              "type": "boolean"
+            },
             "adminTheme": {
               "description": "Used for the admin console.",
               "type": "string"
@@ -1487,6 +1545,10 @@
                     "description": "What hashing algorithm should be used to generate the OTP, Valid options are HmacSHA1,HmacSHA256 and HmacSHA512. Defaults to HmacSHA1.\nWhat hashing algorithm should be used to generate the OTP.",
                     "type": "string"
                   },
+                  "codeReusable": {
+                    "description": "Possibility to use the same OTP code again after successful authentication. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "digits": {
                     "description": "How many digits the OTP have. Defaults to 6.",
                     "type": "number"
@@ -1558,6 +1620,9 @@
                   "bruteForceDetection": {
                     "items": {
                       "properties": {
+                        "bruteForceStrategy": {
+                          "type": "string"
+                        },
                         "failureResetTimeSeconds": {
                           "description": "When will failure count be reset?",
                           "type": "number"
@@ -1567,6 +1632,10 @@
                         },
                         "maxLoginFailures": {
                           "description": "How many failures before wait is triggered.",
+                          "type": "number"
+                        },
+                        "maxTemporaryLockouts": {
+                          "description": "How many temporary lockouts are permitted before a user is permanently locked out. permanent_lockout needs to be true. Defaults to 0",
                           "type": "number"
                         },
                         "minimumQuickLoginWaitSeconds": {
@@ -1638,6 +1707,10 @@
             "smtpServer": {
               "items": {
                 "properties": {
+                  "allowUtf8": {
+                    "description": "When true, allows UTF-8 in the local part of the email address. Defaults to false.",
+                    "type": "boolean"
+                  },
                   "auth": {
                     "description": "Enables authentication to the SMTP server. Cannot be set alongside token_auth. This block supports the following arguments:",
                     "items": {
@@ -1737,6 +1810,10 @@
               "description": "Similar to sso_session_max_lifespan, but used when a user clicks \"Remember Me\". If not set, Keycloak will default to the value of sso_session_max_lifespan.",
               "type": "string"
             },
+            "terraformDeletionProtection": {
+              "description": "When set to true, the realm cannot be deleted. Defaults to false.",
+              "type": "boolean"
+            },
             "userManagedAccess": {
               "description": "When true, users are allowed to manage their own resources. Defaults to false.",
               "type": "boolean"
@@ -1780,6 +1857,10 @@
                     },
                     "type": "array",
                     "x-kubernetes-list-type": "set"
+                  },
+                  "passwordlessPasskeysEnabled": {
+                    "description": "When true, Keycloak will enable passwordless passkey support. This attribute is only valid inside a web_authn_passwordless_policy block and requires a Keycloak version that supports passwordless passkeys. Defaults to false.\nEnable passkeys for passwordless WebAuthn authentication",
+                    "type": "boolean"
                   },
                   "relyingPartyEntityName": {
                     "description": "A human-readable server name for the WebAuthn Relying Party. Defaults to keycloak.",

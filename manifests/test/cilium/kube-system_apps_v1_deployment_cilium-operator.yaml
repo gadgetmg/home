@@ -22,7 +22,7 @@ spec:
   template:
     metadata:
       annotations:
-        cilium.io/cilium-configmap-checksum: a543e11e500cf4d57f7cc8974b2fa321cd0bb2fd28d583a234accd3047b78e27
+        cilium.io/cilium-configmap-checksum: d6a6657e9792d4878b7dd65df7159233c74136ce710e52113a28b2456e499999
       labels:
         app.kubernetes.io/name: cilium-operator
         app.kubernetes.io/part-of: cilium

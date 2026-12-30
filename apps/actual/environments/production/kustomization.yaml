@@ -9,6 +9,7 @@ components:
 
 resources:
 - secrets.yaml
+- cloudflare-gateway.yaml
 
 configMapGenerator:
 - name: config
