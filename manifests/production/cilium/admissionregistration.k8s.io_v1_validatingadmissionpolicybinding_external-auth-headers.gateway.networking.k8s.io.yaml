@@ -1,0 +1,8 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: external-auth-headers.gateway.networking.k8s.io
+spec:
+  policyName: external-auth-headers.gateway.networking.k8s.io
+  validationActions:
+  - Deny

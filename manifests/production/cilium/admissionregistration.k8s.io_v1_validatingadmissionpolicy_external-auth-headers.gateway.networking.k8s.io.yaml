@@ -1,0 +1,125 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: external-auth-headers.gateway.networking.k8s.io
+spec:
+  failurePolicy: Fail
+  matchConditions:
+  - expression: |-
+      !(request.operation == 'UPDATE' &&
+        has(object.metadata.deletionTimestamp) &&
+        has(object.spec) &&
+        has(oldObject.spec) &&
+        object.spec == oldObject.spec)
+    name: allow-terminating-spec-unchanged-updates
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - gateway.networking.k8s.io
+      apiVersions:
+      - '*'
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - httproutes
+      - gateways
+      - listenersets
+      scope: Namespaced
+  validations:
+  - expression: variables.invalidRuleFilterHeaders == ''
+    message: HTTPRoute rule filters must contain only valid HTTP header names and
+      must not list control headers in externalAuth.http.allowedResponseHeaders.
+    messageExpression: '''HTTPRoute rule filters contain invalid or disallowed header(s)
+      in externalAuth.http.allowedResponseHeaders: '' + variables.invalidRuleFilterHeaders'
+    reason: Invalid
+  - expression: variables.invalidBackendFilterHeaders == ''
+    message: HTTPRoute backend filters must contain only valid HTTP header names and
+      must not list control headers in externalAuth.http.allowedResponseHeaders.
+    messageExpression: '''HTTPRoute backend filters contain invalid or disallowed
+      header(s) in externalAuth.http.allowedResponseHeaders: '' + variables.invalidBackendFilterHeaders'
+    reason: Invalid
+  - expression: variables.invalidListenerFilterHeaders == ''
+    message: Gateway and ListenerSet listener filters must contain only valid HTTP
+      header names and must not list control headers in externalAuth.http.allowedResponseHeaders.
+    messageExpression: '''Gateway and ListenerSet listener filters contain invalid
+      or disallowed header(s) in externalAuth.http.allowedResponseHeaders: '' + variables.invalidListenerFilterHeaders'
+    reason: Invalid
+  variables:
+  - expression: |-
+      ['content-length', 'transfer-encoding', 'te', 'connection',
+       'keep-alive', 'upgrade', 'proxy-connection', 'trailer',
+       'http2-settings', 'expect', 'host', 'authority', ':authority',
+       'proxy-authenticate', 'proxy-authorization']
+    name: controlHeaders
+  - expression: |-
+      request.resource.resource == 'httproutes' && has(object.spec) && has(object.spec.rules)
+        ? object.spec.rules.map(rule,
+            has(rule.filters)
+              ? rule.filters.map(f,
+                  has(f.externalAuth) &&
+                  has(f.externalAuth.http) &&
+                  has(f.externalAuth.http.allowedResponseHeaders)
+                    ? f.externalAuth.http.allowedResponseHeaders
+                        .filter(h,
+                          size(h) < 1 ||
+                          size(h) > 256 ||
+                          !h.matches(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$") ||
+                          h.lowerAscii() in variables.controlHeaders)
+                        .map(h, strings.quote(h))
+                        .join(', ')
+                    : ''
+                ).filter(s, s != '').join(', ')
+              : ''
+          ).filter(s, s != '').join(', ')
+        : ''
+    name: invalidRuleFilterHeaders
+  - expression: |-
+      request.resource.resource == 'httproutes' && has(object.spec) && has(object.spec.rules)
+        ? object.spec.rules.map(rule,
+            has(rule.backendRefs)
+              ? rule.backendRefs.map(backend,
+                  has(backend.filters)
+                    ? backend.filters.map(f,
+                        has(f.externalAuth) &&
+                        has(f.externalAuth.http) &&
+                        has(f.externalAuth.http.allowedResponseHeaders)
+                          ? f.externalAuth.http.allowedResponseHeaders
+                              .filter(h,
+                                size(h) < 1 ||
+                                size(h) > 256 ||
+                                !h.matches(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$") ||
+                                h.lowerAscii() in variables.controlHeaders)
+                              .map(h, strings.quote(h))
+                              .join(', ')
+                          : ''
+                      ).filter(s, s != '').join(', ')
+                    : ''
+                ).filter(s, s != '').join(', ')
+              : ''
+          ).filter(s, s != '').join(', ')
+        : ''
+    name: invalidBackendFilterHeaders
+  - expression: |-
+      request.resource.resource in ['gateways', 'listenersets'] && has(object.spec) && has(object.spec.listeners)
+        ? object.spec.listeners.map(listener,
+            has(listener.filters) &&
+            has(listener.filters.requests)
+              ? listener.filters.requests.map(f,
+                  has(f.externalAuth) &&
+                  has(f.externalAuth.http) &&
+                  has(f.externalAuth.http.allowedResponseHeaders)
+                    ? f.externalAuth.http.allowedResponseHeaders
+                        .filter(h,
+                          size(h) < 1 ||
+                          size(h) > 256 ||
+                          !h.matches(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$") ||
+                          h.lowerAscii() in variables.controlHeaders)
+                        .map(h, strings.quote(h))
+                        .join(', ')
+                    : ''
+                ).filter(s, s != '').join(', ')
+              : ''
+          ).filter(s, s != '').join(', ')
+        : ''
+    name: invalidListenerFilterHeaders
