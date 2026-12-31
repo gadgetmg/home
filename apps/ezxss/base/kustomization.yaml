@@ -15,9 +15,9 @@ resources:
 
 images:
 - name: ghcr.io/gadgetmg/ezxss
-  newTag: 4.3@sha256:af62f443663506ef8e0a04197f4b1fde486f1e74a447d73d799fb1b5f5c6f68a
+  newTag: 4.3@sha256:e7215e21eeb3951ccba84c08a1aef0c2e8bf38c7cf5cf786a4046d67deba8d6f
 - name: ghcr.io/mariadb/mariadb
-  newTag: 12.3.4-noble@sha256:d82229fd0040eb4c3e7b04cdc158a699d487f8d33374b5829699bc534f410d0f
+  newTag: 12.3.4-noble@sha256:a353a3db85b6cff858ce9d6904f292be359907b0760632e8ee547e5ca13f0e44
 - name: ghcr.io/mariadb-operator/mariadb-operator
   newTag: 26.10.2@sha256:f4b1f260a85f52ba54e537eb18ec9f7502aaa5d3234ce84f07cc43481d6a3076
 - name: docker.io/prom/mysqld-exporter
