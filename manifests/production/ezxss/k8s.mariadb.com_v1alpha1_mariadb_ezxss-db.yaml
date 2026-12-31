@@ -34,7 +34,7 @@ spec:
         capabilities:
           drop:
           - ALL
-  image: ghcr.io/mariadb/mariadb:12.3.4-noble@sha256:d82229fd0040eb4c3e7b04cdc158a699d487f8d33374b5829699bc534f410d0f
+  image: ghcr.io/mariadb/mariadb:12.3.4-noble@sha256:a353a3db85b6cff858ce9d6904f292be359907b0760632e8ee547e5ca13f0e44
   metrics:
     enabled: true
     exporter:
