@@ -32,7 +32,7 @@ spec:
         - --namespace=monitoring
         - --secret-name=k8s-admission
         - --patch-failure-policy=
-        image: ghcr.io/jkroepke/kube-webhook-certgen:1.8.5@sha256:d0e80b2f62fe43bb5e1b96adc692132fb4522e802f4cf673c09b1f94722b8cb6
+        image: ghcr.io/jkroepke/kube-webhook-certgen:1.11.4@sha256:47ee819f8729d47e80fb1b030e1e28e751b78e77422192bbc929dc87ab01136d
         imagePullPolicy: IfNotPresent
         name: patch
         resources: {}
@@ -42,6 +42,8 @@ spec:
             drop:
             - ALL
           readOnlyRootFilesystem: true
+      nodeSelector:
+        kubernetes.io/os: linux
       restartPolicy: OnFailure
       securityContext:
         runAsGroup: 2000
