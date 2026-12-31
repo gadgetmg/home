@@ -71,7 +71,7 @@ data:
   enable-ingress-proxy-protocol: "false"
   enable-ingress-secrets-sync: "true"
   enable-ipv4: "true"
-  enable-ipv4-big-tcp: "true"
+  enable-ipv4-big-tcp: "false"
   enable-ipv4-masquerade: "true"
   enable-ipv6: "false"
   enable-ipv6-big-tcp: "false"

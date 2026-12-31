@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+env:
+  DETIK_CLIENT_NAME: {ref: .KUBECTL}
+
+tasks:
+  test:
+    desc: Run all bats tests for {{.APP}}
+    cmd: bats {{.ROOT_DIR}}/test --recursive --allow-empty-suite --abort --filter-tags {{.APP}}

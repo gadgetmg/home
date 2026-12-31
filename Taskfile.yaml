@@ -3,13 +3,13 @@ version: "3"
 set: [pipefail]
 
 run: when_changed
-output: group
+use_gitignore: true
 
 env:
   # renovate: datasource=github-releases depName=siderolabs/talos
-  TALOS_VERSION: v1.15.0
+  TALOS_VERSION: v1.14.7
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  KUBERNETES_VERSION: v1.38.0
+  KUBERNETES_VERSION: v1.37.3
 
 vars:
   ENV: '{{.ENV | default "test"}}'
@@ -20,11 +20,14 @@ vars:
   CRDS_DIR: '{{.ROOT_DIR}}/crds'
 
 includes:
-  clusters:production: clusters/production
-  clusters:test: clusters/test
+  clusters:production:
+    taskfile: clusters/production
+    dir: clusters/production
+  clusters:test:
+    taskfile: clusters/test
+    dir: clusters/test
   apps: taskfiles/apps.yaml
   kubeseal: taskfiles/kubeseal.yaml
-  tests: tests/tasks.yaml
 
 tasks:
   kubeconform:
@@ -88,12 +91,15 @@ tasks:
     - '{{.KUBECTL}} apply --server-side -f manifests/{{.ENV}}/argocd/v1_namespace_argocd.yaml'
     - for: sources
       cmd: '{{.KUBECTL}} apply --server-side --force-conflicts -f {{.ITEM}}'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-applicationset-controller'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-notifications-controller'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-redis'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-repo-server'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-server'
-    - '{{.KUBECTL}} rollout status --namespace {{.ARGOCD_NAMESPACE}} --watch --timeout=5m statefulset/argocd-application-controller'
+    - defer: |
+        {{if .EXIT_CODE}}
+        {{.KUBECTL}} get pods -A
+        {{.KUBECTL}} describe pods -A
+        {{.KUBECTL}} --namespace kube-system logs daemonset/cilium
+        {{end}}
+    - '{{.KUBECTL}} rollout status --namespace kube-system --watch --timeout=3m daemonset/cilium'
+    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=3m deployment/argocd-applicationset-controller deployment/argocd-notifications-controller deployment/argocd-redis deployment/argocd-repo-server deployment/argocd-server'
+    - '{{.KUBECTL}} rollout status --namespace {{.ARGOCD_NAMESPACE}} --watch --timeout=3m statefulset/argocd-application-controller'
 
   up:
     aliases: [default]

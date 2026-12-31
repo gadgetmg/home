@@ -10,6 +10,9 @@ includes:
   argocd:
     taskfile: argocd.yaml
     flatten: true
+  bats:
+    taskfile: bats.yaml
+    flatten: true
 
 tasks:
   build:

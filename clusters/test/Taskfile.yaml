@@ -7,31 +7,32 @@ env:
 
 tasks:
   gensecret:
-    dir: '{{.TASKFILE_DIR}}'
     status: [test -f talsecret.yaml]
     cmd: talhelper gensecret > talsecret.yaml
 
   genconfig:
     deps: [gensecret]
+    use_gitignore: false
     sources:
     - ./talconfig.yaml
-    - ./talsecret.yaml
+    - ./talsecret*.yaml
+    - ./talenv*.yaml
     - ./clusterconfig/patches/**
-    dir: '{{.TASKFILE_DIR}}'
+    generates:
+    - ./clusterconfig/*.yaml
     cmd: talhelper genconfig -m container
 
-  boot:
-    dir: '{{.TASKFILE_DIR}}'
-    cmds:
-    - docker compose up -d
+  boot: docker compose up -d
 
   bootstrap:
+    vars:
+      FIRST_NODE:
+        sh: yq '.nodes.0.ipAddress' talconfig.yaml
     deps: [genconfig, boot]
-    dir: '{{.TASKFILE_DIR}}'
     preconditions:
     - for i in {1..10}; do talosctl version && break; sleep 1; done
     status:
-    - talosctl health -n 10.5.0.2 --wait-timeout 5s
+    - talosctl health -n {{.FIRST_NODE}} --wait-timeout 5s
     cmds:
     - cmd: sleep 5
       silent: true
@@ -44,23 +45,19 @@ tasks:
     - cmd: sleep 5
       silent: true
     - talhelper gencommand kubeconfig --extra-flags "--force" | sh
-    - talosctl health -n 10.5.0.2 --wait-timeout 5m
+    - talosctl health -n {{.FIRST_NODE}} --wait-timeout 5m
 
   up:
     aliases: [default]
     deps: [bootstrap]
-    dir: '{{.TASKFILE_DIR}}'
     cmd: talhelper gencommand apply --extra-flags "--mode no-reboot" | sh
 
   down:
     ignore_error: true
-    dir: '{{.TASKFILE_DIR}}'
-    cmds:
-    - docker compose down
+    cmd: docker compose down
 
   destroy:
     ignore_error: true
-    dir: '{{.TASKFILE_DIR}}'
     cmds:
     - docker compose down -v
     - kubectl config delete-context admin@test

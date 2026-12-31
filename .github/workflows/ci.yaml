@@ -1,0 +1,56 @@
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  pre-commit:
+    name: Run pre-commit checks
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Setup
+      uses: ./.github/actions/setup
+    - name: Run pre-commit checks
+      run: pre-commit run --all-files
+      env:
+        SKIP: no-commit-to-branch
+    - name: Generate apps matrix
+      id: set-matrix
+      run: echo "matrix=$(find apps -maxdepth 1 -mindepth 1 -printf '%f\0' | jq -Rsc 'split("\u0000") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+    - name: Create app token for commit
+      if: failure() && github.event_name == 'pull_request'
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      id: app-token
+      with:
+        app-id: ${{ vars.APP_ID }}
+        private-key: ${{ secrets.PRIVATE_KEY }}
+    - name: Commit automatic fixes
+      if: failure() && github.event_name == 'pull_request'
+      id: pre-commit-fixes
+      uses: ryancyq/github-signed-commit@cb9b21ee83578fe8e26a9eda530015aedf0c7c5b # v1.4.1
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      with:
+        files: .
+        commit-message: '[pre-commit] automatic fixes'
+  test:
+    name: Run tests
+    needs: [pre-commit]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.pre-commit.outputs.matrix) }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Setup
+      uses: ./.github/actions/setup
+    - name: Deploy environment
+      run: task apps:${{ matrix.app }}
+    - name: Run tests
+      run: task apps:${{ matrix.app }}:test

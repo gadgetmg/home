@@ -44,11 +44,13 @@ includes:
     vars:
       APP: clusterissuers
       ENVS_ROOT: .
+      PREREQS: [cert-manager]
   cnpg:
     taskfile: kustomize.yaml
     vars:
       APP: cnpg
       ENVS_ROOT: .
+      PREREQS: [storage]
   crossplane:
     taskfile: kustomize.yaml
     vars:
@@ -102,7 +104,7 @@ includes:
     vars:
       APP: harbor
       ENVS_ROOT: .
-      PREREQS: [ipam, clusterissuers, cnpg, redis-operator, storage, idp]
+      PREREQS: [ipam, clusterissuers, cnpg, redis-operator, storage, idp, kyverno]
   headlamp:
     taskfile: kustomize.yaml
     vars:
@@ -135,6 +137,7 @@ includes:
     vars:
       APP: mariadb-operator
       ENVS_ROOT: .
+      PREREQS: [storage]
   monitoring:
     taskfile: kustomize.yaml
     vars:

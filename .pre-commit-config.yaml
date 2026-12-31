@@ -5,7 +5,7 @@ repos:
     name: hydrate
     language: system
     entry: task
-    args: ["-s", "hydrate", "--force"]
+    args: ["-s", "hydrate"]
     pass_filenames: false
   - id: kubeconform
     name: kubeconform

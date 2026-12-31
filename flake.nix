@@ -28,45 +28,42 @@
         system,
         ...
       }: let
+        inherit (pkgs) mkShell;
         talosctl = pkgs.talosctl;
         talhelper = inputs.talhelper.packages.${system}.default;
         kubectl = inputs.krew2nix.packages.${system}.kubectl;
       in {
-        devShells = {
-          ci = with pkgs;
-            mkShell {
-              packages = [
-                pre-commit
-                kustomize
-                kubernetes-helm
-                kubeconform
-                go-task
-                kind
-                kapp
-                (bats.withLibraries (p: [
-                  p.bats-detik
-                ]))
+        devShells = let
+          shellHook = ''
+            export BATS_LIB_PATH="$(git rev-parse --show-toplevel)/test/test_helper"
+          '';
+          commonPackages = with pkgs; [
+            (bats.withLibraries (p: [p.bats-detik]))
+            argocd
+            go-task
+            kubeconform
+            kubernetes-helm
+            kustomize
+            pre-commit
+            talhelper
+            talosctl
+          ];
+        in {
+          ci = mkShell {
+            inherit shellHook;
+            packages =
+              commonPackages
+              ++ [
+                kubectl
               ];
-            };
-          default = with pkgs;
-            mkShell {
-              CONTAINER_HOST = "unix:///run/podman/podman.sock";
-              packages = [
-                age
-                argocd
-                (bats.withLibraries (p: [
-                  p.bats-detik
-                ]))
-                cilium-cli
-                crossplane-cli
-                go-task
-                hubble
-                k9s
-                kapp
-                kfilt
-                kind
-                kopia
-                kubeconform
+          };
+          default = mkShell {
+            inherit shellHook;
+            BATS_FORMATTER = "pretty";
+            CONTAINER_HOST = "unix:///run/podman/podman.sock";
+            packages = with pkgs;
+              commonPackages
+              ++ [
                 (kubectl.withKrewPlugins (p: [
                   p.cilium
                   p.cnpg
@@ -82,28 +79,26 @@
                   p.view-secret
                   p.kor
                 ]))
+                age
+                cilium-cli
+                crossplane-cli
+                hubble
+                k9s
+                kopia
                 kubernetes-helm
                 kubeseal
                 kubevirt
-                kustomize
                 kyverno
-                pre-commit
                 qemu
                 renovate
                 sops
                 ssh-to-age
-                talhelper
-                talosctl
                 vcluster
                 velero
                 yamlfmt
                 yq-go
-                (python3.withPackages (p: [
-                  p.pyaml
-                  p.deepdiff
-                ]))
               ];
-            };
+          };
         };
       };
     };
