@@ -4,7 +4,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Force=true,Replace=true
   labels:
-    app.kubernetes.io/component: application
     app.kubernetes.io/instance: actual
     app.kubernetes.io/part-of: actual
   name: actual-cloudflare

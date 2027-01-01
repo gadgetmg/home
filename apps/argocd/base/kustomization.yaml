@@ -10,7 +10,6 @@ resources:
 - keycloak/client.yaml
 - keycloak/protocolmapper.yaml
 - keycloak/roles.yaml
-- vcluster-argocd-secret-sync.yaml
 
 components:
 - ../../../shared/components/strip-helm-labels

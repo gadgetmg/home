@@ -1,0 +1,38 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedMutatingPolicy
+metadata:
+  labels:
+    app.kubernetes.io/component: redis
+    app.kubernetes.io/instance: harbor
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: harbor
+  name: harbor-redis-sentinel
+  namespace: harbor
+spec:
+  matchConstraints:
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/component: sentinel
+    resourceRules:
+    - apiGroups:
+      - apps
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - deployments
+  mutations:
+  - applyConfiguration:
+      expression: |
+        Object{
+          spec: Object.spec{
+            strategy: Object.spec.strategy{
+              rollingUpdate: Object.spec.strategy.rollingUpdate{
+                maxUnavailable: "50%"
+              }
+            }
+          }
+        }
+    patchType: ApplyConfiguration

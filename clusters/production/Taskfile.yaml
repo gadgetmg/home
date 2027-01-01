@@ -1,38 +1,62 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
+set: [pipefail]
 
 env:
   TALOSCONFIG: '{{.TASKFILE_DIR}}/clusterconfig/talosconfig'
 
 tasks:
+  gensecret:
+    status: [test -f talsecret.sops.yaml]
+    cmds:
+    - talhelper gensecret > talsecret.yaml
+    - sops encrypt talsecret.yaml > talsecret.sops.yaml
+    - rm talsecret.yaml
+
   genconfig:
-    dir: '{{.TASKFILE_DIR}}'
+    deps: [gensecret]
+    use_gitignore: false
+    sources:
+    - ./talconfig.yaml
+    - ./talsecret*.yaml
+    - ./talenv*.yaml
+    - ./clusterconfig/patches/**
+    generates:
+    - ./clusterconfig/*.yaml
     cmd: talhelper genconfig
 
-  apply:
-    deps: [genconfig]
-    dir: '{{.TASKFILE_DIR}}'
-    cmd: talhelper gencommand apply --extra-flags "--mode no-reboot" | sh
-
-  apply-insecure:
-    deps: [genconfig]
-    dir: '{{.TASKFILE_DIR}}'
-    cmd: talhelper gencommand apply --extra-flags "--insecure" | sh
-
   bootstrap:
+    vars:
+      FIRST_NODE:
+        sh: yq '.nodes.0.ipAddress' talconfig.yaml
     deps: [genconfig]
-    dir: '{{.TASKFILE_DIR}}'
+    preconditions:
+    - for i in {1..10}; do talosctl version && break; sleep 1; done
+    status:
+    - talosctl health -n {{.FIRST_NODE}} --wait-timeout 5s
     cmds:
-    - talhelper gencommand bootstrap | sh
-    - talosctl health -n 10.1.4.11
-    - talhelper gencommand kubeconfig | sh
+    - cmd: sleep 5
+      silent: true
+    - cmd: talhelper gencommand apply --extra-flags "--insecure" | sh
+      ignore_error: true
+    - cmd: sleep 5
+      silent: true
+    - cmd: talhelper gencommand bootstrap | sh
+      ignore_error: true
+    - cmd: sleep 5
+      silent: true
+    - talhelper gencommand kubeconfig --extra-flags "--force" | sh
+    - talosctl health -n {{.FIRST_NODE}} --wait-timeout 5m
+
+  up:
+    aliases: [default]
+    deps: [bootstrap]
+    cmd: talhelper gencommand apply --extra-flags "--mode no-reboot" | sh
 
   upgrade:
     deps: [genconfig]
-    dir: '{{.TASKFILE_DIR}}'
-    cmd: talhelper gencommand upgrade --extra-flags "--stage" | sh
+    cmd: talhelper gencommand upgrade | sh
 
   upgrade-k8s:
     deps: [genconfig]
-    dir: '{{.TASKFILE_DIR}}'
     cmd: talhelper gencommand upgrade-k8s | sh

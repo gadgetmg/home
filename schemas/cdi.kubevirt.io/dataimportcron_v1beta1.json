@@ -29,7 +29,7 @@
           "type": "string"
         },
         "retentionPolicy": {
-          "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RatainAll.",
+          "description": "RetentionPolicy specifies whether the created DataVolumes and DataSources are retained when their DataImportCron is deleted. Default is RetainAll.",
           "type": "string"
         },
         "schedule": {
@@ -248,7 +248,7 @@
                       "type": "string"
                     },
                     "volumeAttributesClassName": {
-                      "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string value means that no VolumeAttributesClass\nwill be applied to the claim but it's not allowed to reset this field to empty string once it is set.\nIf unspecified and the PersistentVolumeClaim is unbound, the default VolumeAttributesClass\nwill be set by the persistentvolume controller if it exists.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/\n(Alpha) Using this field requires the VolumeAttributesClass feature gate to be enabled.",
+                      "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string value means that no VolumeAttributesClass\nwill be applied to the claim but it's not allowed to reset this field to empty string once it is set.\nIf unspecified and the PersistentVolumeClaim is unbound, the default VolumeAttributesClass\nwill be set by the persistentvolume controller if it exists.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/\n(Beta) Using this field requires the VolumeAttributesClass feature gate to be enabled (off by default).",
                       "type": "string"
                     },
                     "volumeMode": {
@@ -261,6 +261,10 @@
                     }
                   },
                   "type": "object"
+                },
+                "serviceAccountName": {
+                  "description": "ServiceAccountName for Importer and Uploader pod",
+                  "type": "string"
                 },
                 "source": {
                   "description": "Source is the src of the data for the requested DataVolume",
@@ -293,12 +297,20 @@
                           "description": "CertConfigMap is a configmap reference, containing a Certificate Authority(CA) public key, and a base64 encoded pem certificate",
                           "type": "string"
                         },
+                        "checksum": {
+                          "description": "Checksum is the expected checksum of the file. Format: \"algorithm:hash\", e.g., \"sha256:1234abcd...\" or \"md5:5678efgh...\"\nSupported algorithms: md5, sha1, sha256, sha512\nIf specified, the importer will verify the downloaded content matches this checksum",
+                          "type": "string"
+                        },
                         "extraHeaders": {
                           "description": "ExtraHeaders is a list of strings containing extra headers to include with HTTP transfer requests",
                           "items": {
                             "type": "string"
                           },
                           "type": "array"
+                        },
+                        "insecureSkipVerify": {
+                          "description": "InsecureSkipVerify is a flag to skip certificate verification for the HTTP endpoint",
+                          "type": "boolean"
                         },
                         "secretExtraHeaders": {
                           "description": "SecretExtraHeaders is a list of Secret references, each containing an extra HTTP header that may include sensitive information",
@@ -453,6 +465,10 @@
                       "properties": {
                         "backingFile": {
                           "description": "BackingFile is the path to the virtual hard disk to migrate from vCenter/ESXi",
+                          "type": "string"
+                        },
+                        "certConfigMap": {
+                          "description": "CertConfigMap provides a reference to a ConfigMap containing the certificate authority (CA) certificate for the vCenter or ESXi host",
                           "type": "string"
                         },
                         "extraArgs": {

@@ -4,15 +4,12 @@ kind: StorageClass
 metadata:
   annotations:
     argocd.argoproj.io/sync-options: Force=true,Replace=true
-    storageclass.kubernetes.io/is-default-class: "true"
   name: ssd-r2
+mountOptions:
+- nfsvers=4.0
 parameters:
-  linstor.csi.linbit.com/autoPlace: "2"
-  linstor.csi.linbit.com/encryption: "true"
-  linstor.csi.linbit.com/layerList: drbd luks storage
-  linstor.csi.linbit.com/resourceGroup: ssd-r2
-  linstor.csi.linbit.com/storagePool: ssd
-  property.linstor.csi.linbit.com/Aux/linstor.csi.linbit.com/evacuation-action: None
-provisioner: linstor.csi.linbit.com
+  server: 10.5.255.254
+  share: /
+provisioner: nfs.csi.k8s.io
 reclaimPolicy: Delete
-volumeBindingMode: WaitForFirstConsumer
+volumeBindingMode: Immediate

@@ -178,6 +178,10 @@
                 "name"
               ],
               "type": "object"
+            },
+            "useDefaultAzureCredentials": {
+              "description": "Use the default Azure authentication flow, which includes DefaultAzureCredential.\nThis allows authentication using environment variables and managed identities.",
+              "type": "boolean"
             }
           },
           "type": "object"
@@ -291,6 +295,10 @@
             "podName": {
               "description": "The pod name",
               "type": "string"
+            },
+            "sessionID": {
+              "description": "The instance manager session ID. This is a unique identifier generated at instance manager\nstartup and changes on every restart (including container reboots). Used to detect if\nthe instance manager was restarted during long-running operations like backups, which\nwould terminate any running backup process.",
+              "type": "string"
             }
           },
           "type": "object"
@@ -317,6 +325,16 @@
           },
           "description": "A map containing the plugin metadata",
           "type": "object"
+        },
+        "reconciliationStartedAt": {
+          "description": "When the backup process was started by the operator",
+          "format": "date-time",
+          "type": "string"
+        },
+        "reconciliationTerminatedAt": {
+          "description": "When the reconciliation was terminated by the operator (either successfully or not)",
+          "format": "date-time",
+          "type": "string"
         },
         "s3Credentials": {
           "description": "The credentials to use to upload data to S3",
@@ -396,6 +414,24 @@
                 "name"
               ],
               "type": "object"
+            },
+            "sseCustomerKey": {
+              "description": "Reference to the secret holding the key for Server-Side Encryption with\nCustomer-provided keys (SSE-C): a base64-encoded 256-bit AES key.\nbarman-cloud uses it to encrypt the objects it uploads and to read them\nback. Meant for S3-compatible providers that only support SSE-C\n(e.g. Hetzner Object Storage). Cannot be combined with `encryption`.\nWorks with any authentication method. Changing the key makes the\nexisting objects unreadable: use a new `destinationPath` or `serverName`.",
+              "properties": {
+                "key": {
+                  "description": "The key to select",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Name of the referent.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ],
+              "type": "object"
             }
           },
           "type": "object"
@@ -437,12 +473,12 @@
           "type": "object"
         },
         "startedAt": {
-          "description": "When the backup was started",
+          "description": "When the backup execution was started by the backup tool",
           "format": "date-time",
           "type": "string"
         },
         "stoppedAt": {
-          "description": "When the backup was terminated",
+          "description": "When the backup execution was terminated by the backup tool",
           "format": "date-time",
           "type": "string"
         },

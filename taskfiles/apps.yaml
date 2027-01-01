@@ -1,0 +1,196 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+includes:
+  actual:
+    taskfile: kustomize.yaml
+    vars:
+      APP: actual
+      PREREQS: [ipam, cloudflare-gateway, clusterissuers, trust-manager, idp, storage]
+  argocd:
+    taskfile: kustomize.yaml
+    vars:
+      APP: argocd
+      ENVS_ROOT: .
+      PREREQS: [ipam, clusterissuers, kyverno, trust-manager, idp]
+  backups:
+    taskfile: kustomize.yaml
+    vars:
+      APP: backups
+      ENVS_ROOT: .
+  cdi:
+    taskfile: kustomize.yaml
+    vars:
+      APP: cdi
+      ENVS_ROOT: .
+  cert-manager:
+    taskfile: kustomize.yaml
+    vars:
+      APP: cert-manager
+      ENVS_ROOT: .
+  cilium:
+    taskfile: kustomize.yaml
+    vars:
+      APP: cilium
+      ENVS_ROOT: .
+      PREREQS: [ipam]
+  cloudflare-gateway:
+    taskfile: kustomize.yaml
+    vars:
+      APP: cloudflare-gateway
+      ENVS_ROOT: .
+  clusterissuers:
+    taskfile: kustomize.yaml
+    vars:
+      APP: clusterissuers
+      ENVS_ROOT: .
+      PREREQS: [cert-manager]
+  cnpg:
+    taskfile: kustomize.yaml
+    vars:
+      APP: cnpg
+      ENVS_ROOT: .
+      PREREQS: [storage]
+  crossplane:
+    taskfile: kustomize.yaml
+    vars:
+      APP: crossplane
+      ENVS_ROOT: .
+  crossplane-keycloak:
+    taskfile: kustomize.yaml
+    vars:
+      APP: crossplane-keycloak
+      ENVS_ROOT: .
+      PREREQS: [crossplane]
+  csi-driver-nfs:
+    taskfile: kustomize.yaml
+    vars:
+      APP: csi-driver-nfs
+      ENVS_ROOT: .
+  csi-driver-smb:
+    taskfile: kustomize.yaml
+    vars:
+      APP: csi-driver-smb
+      ENVS_ROOT: .
+  csi-snapshotter:
+    taskfile: kustomize.yaml
+    vars:
+      APP: csi-snapshotter
+      ENVS_ROOT: .
+  default-namespace:
+    taskfile: kustomize.yaml
+    vars:
+      APP: default-namespace
+      ENVS_ROOT: .
+  external-dns:
+    taskfile: kustomize.yaml
+    vars:
+      APP: external-dns
+      ENVS_ROOT: .
+  external-secrets:
+    taskfile: kustomize.yaml
+    vars:
+      APP: external-secrets
+      ENVS_ROOT: .
+      PREREQS: [clusterissuers]
+  ezxss:
+    taskfile: kustomize.yaml
+    vars:
+      APP: ezxss
+      ENVS_ROOT: .
+      PREREQS: [mariadb-operator, storage, cloudflare-gateway]
+  harbor:
+    taskfile: kustomize.yaml
+    vars:
+      APP: harbor
+      ENVS_ROOT: .
+      PREREQS: [ipam, clusterissuers, cnpg, redis-operator, storage, idp, kyverno]
+  headlamp:
+    taskfile: kustomize.yaml
+    vars:
+      APP: headlamp
+      ENVS_ROOT: .
+      PREREQS: [ipam, clusterissuers, oidc, idp]
+  idp:
+    taskfile: kustomize.yaml
+    vars:
+      APP: idp
+      ENVS_ROOT: .
+      PREREQS: [ipam, cloudflare-gateway, clusterissuers, crossplane-keycloak, cnpg, storage]
+  ipam:
+    taskfile: kustomize.yaml
+    vars:
+      APP: ipam
+      ENVS_ROOT: .
+  kubevirt:
+    taskfile: kustomize.yaml
+    vars:
+      APP: kubevirt
+      ENVS_ROOT: .
+  kyverno:
+    taskfile: kustomize.yaml
+    vars:
+      APP: kyverno
+      ENVS_ROOT: .
+  mariadb-operator:
+    taskfile: kustomize.yaml
+    vars:
+      APP: mariadb-operator
+      ENVS_ROOT: .
+      PREREQS: [storage]
+  monitoring:
+    taskfile: kustomize.yaml
+    vars:
+      APP: monitoring
+      ENVS_ROOT: .
+      PREREQS: [ipam, clusterissuers, kyverno, idp, storage]
+  multus:
+    taskfile: kustomize.yaml
+    vars:
+      APP: multus
+      ENVS_ROOT: .
+  oidc:
+    taskfile: kustomize.yaml
+    vars:
+      APP: oidc
+      ENVS_ROOT: .
+      PREREQS: [idp]
+  paperless-ngx:
+    taskfile: kustomize.yaml
+    vars:
+      APP: paperless-ngx
+      ENVS_ROOT: .
+      PREREQS: [ipam, clusterissuers, kyverno, trust-manager, cnpg, external-secrets, idp, storage]
+  piraeus-operator:
+    taskfile: kustomize.yaml
+    vars:
+      APP: piraeus-operator
+      ENVS_ROOT: .
+      PREREQS: [cert-manager]
+  redis-operator:
+    taskfile: kustomize.yaml
+    vars:
+      APP: redis-operator
+      ENVS_ROOT: .
+  sealed-secrets:
+    taskfile: kustomize.yaml
+    vars:
+      APP: sealed-secrets
+      ENVS_ROOT: .
+  storage:
+    taskfile: kustomize.yaml
+    vars:
+      APP: storage
+      ENVS_ROOT: .
+      PREREQS: [piraeus-operator, csi-driver-smb, csi-driver-nfs]
+  trust-manager:
+    taskfile: kustomize.yaml
+    vars:
+      APP: trust-manager
+      ENVS_ROOT: .
+      PREREQS: [cert-manager]
+  velero:
+    taskfile: kustomize.yaml
+    vars:
+      APP: velero
+      ENVS_ROOT: .

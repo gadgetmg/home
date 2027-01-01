@@ -5,8 +5,7 @@
 cd "$(dirname "$0")/.."
 
 # Create temp folder for CRDs
-TMP_CRD_DIR=$TEMP/crds
-mkdir -p $TMP_CRD_DIR
+TMP_CRD_DIR=$(mktemp -d)
 
 # Create final schemas directory
 SCHEMAS_DIR=schemas

@@ -76,24 +76,31 @@ spec:
         drop:
         - ALL
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/kyverno.io/policy_v1.json
-apiVersion: kyverno.io/v1
-kind: Policy
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/policies.kyverno.io/namespacedmutatingpolicy_v1.json
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedMutatingPolicy
 metadata:
   name: harbor-redis-sentinel
 spec:
-  rules:
-  - name: set-sentinel-rolling-strategy
-    match:
-      resources:
-        kinds:
-        - Deployment
-        selector:
-          matchLabels:
-            app.kubernetes.io/component: sentinel
-    mutate:
-      patchStrategicMerge:
-        spec:
-          strategy:
-            rollingUpdate:
-              maxUnavailable: 50%
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments"]
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/component: sentinel
+  mutations:
+  - patchType: ApplyConfiguration
+    applyConfiguration:
+      expression: |
+        Object{
+          spec: Object.spec{
+            strategy: Object.spec.strategy{
+              rollingUpdate: Object.spec.strategy.rollingUpdate{
+                maxUnavailable: "50%"
+              }
+            }
+          }
+        }

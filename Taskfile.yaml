@@ -1,26 +1,33 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
+set: [pipefail]
 
 run: when_changed
-output: group
+use_gitignore: true
 
 env:
   # renovate: datasource=github-releases depName=siderolabs/talos
-  TALOS_VERSION: v1.15.0
+  TALOS_VERSION: v1.14.7
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  KUBERNETES_VERSION: v1.38.0
+  KUBERNETES_VERSION: v1.37.3
 
 vars:
-  ENV: test
+  ENV: '{{.ENV | default "test"}}'
   KUBECTL_CTX: admin@{{.ENV}}
   KUBECTL: kubectl --context {{.KUBECTL_CTX}}
   ARGOCD_NAMESPACE: argocd
+  MANIFESTS_DIR: '{{.ROOT_DIR}}/manifests'
+  CRDS_DIR: '{{.ROOT_DIR}}/crds'
 
 includes:
-  clusters:production: clusters/production
-  clusters:test: clusters/test
-  apps: apps
-  tests: tests/tasks.yaml
+  clusters:production:
+    taskfile: clusters/production
+    dir: clusters/production
+  clusters:test:
+    taskfile: clusters/test
+    dir: clusters/test
+  apps: taskfiles/apps.yaml
+  kubeseal: taskfiles/kubeseal.yaml
 
 tasks:
   kubeconform:
@@ -56,8 +63,6 @@ tasks:
   crds:
     desc: Apply CRDs to environment (ENV)
     cmd: '{{.KUBECTL}} apply --server-side -f crds/{{.ENV}}'
-    requires:
-      vars: [ENV]
     status:
     - '{{.KUBECTL}} diff -f crds/{{.ENV}}'
 
@@ -80,54 +85,25 @@ tasks:
     - manifests/{{.ENV}}/argocd/batch_v1_job_argocd-redis-secret-init.yaml
     - manifests/{{.ENV}}/argocd/rbac.authorization.k8s.io_v1_*.yaml
     cmds:
+    - task: clusters:{{.ENV}}:up
     - task: crds
     - '{{.KUBECTL}} apply --server-side -f manifests/{{.ENV}}/cilium/v1_namespace_cilium-secrets.yaml'
     - '{{.KUBECTL}} apply --server-side -f manifests/{{.ENV}}/argocd/v1_namespace_argocd.yaml'
     - for: sources
       cmd: '{{.KUBECTL}} apply --server-side --force-conflicts -f {{.ITEM}}'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-applicationset-controller'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-notifications-controller'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-redis'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-repo-server'
-    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=5m deployment/argocd-server'
-    - '{{.KUBECTL}} rollout status --namespace {{.ARGOCD_NAMESPACE}} --watch --timeout=5m statefulset/argocd-application-controller'
-
-  kubeseal:validate:
-    desc: Validate all sealed secrets in environment (ENV) can be decrypted with kubeseal
-    label: kubeseal:validate {{.ENV}}
-    requires:
-      vars: [ENV]
-    cmd: find manifests/{{.ENV}} -name '*bitnami.com_v1alpha1_sealedsecret*.yaml' | xargs -I {} sh -c 'kubeseal --context {{.KUBECTL_CTX}} --validate < "{}"'
-
-  kubeseal:re-encrypt:
-    desc: Re-encrypt all sealed secrets in environment (ENV)
-    label: kubeseal:re-encrypt {{.ENV}}
-    requires:
-      vars: [ENV]
-    cmd: 'grep -Rl "^kind: SealedSecret$" --exclude-dir "*charts*" apps/*/{{.ENV}} | xargs -I {} sh -c "kubeseal --context {{.KUBECTL_CTX}} --re-encrypt -o yaml -w {} < \"{}\""'
-
-  init:
-    desc: Initialize a new app (APP) definition from templates/(TOOL)
-    silent: true
-    requires:
-      vars: [APP]
-    vars:
-      TOOL: '{{.TOOL | default "kustomize"}}'
-    cmds:
-    - cp -r templates/{{.TOOL}} apps/{{.APP}}
-    - find apps/{{.APP}} -type f -exec sed -i "s/APP_NAME/{{.APP}}/g" {} \;
-    - yq -i '.includes.{{.APP}} = "{{.APP}}/tasks.yaml"' apps/Taskfile.yaml
+    - defer: |
+        {{if .EXIT_CODE}}
+        {{.KUBECTL}} get pods -A
+        {{.KUBECTL}} describe pods -A
+        {{.KUBECTL}} --namespace kube-system logs daemonset/cilium
+        {{end}}
+    - '{{.KUBECTL}} rollout status --namespace kube-system --watch --timeout=3m daemonset/cilium'
+    - '{{.KUBECTL}} wait --namespace {{.ARGOCD_NAMESPACE}} --for=condition=available --timeout=3m deployment/argocd-applicationset-controller deployment/argocd-notifications-controller deployment/argocd-redis deployment/argocd-repo-server deployment/argocd-server'
+    - '{{.KUBECTL}} rollout status --namespace {{.ARGOCD_NAMESPACE}} --watch --timeout=3m statefulset/argocd-application-controller'
 
   up:
     aliases: [default]
-    desc: Bring up all apps in environment (ENV)
-    cmds:
-    - task: clusters:{{.ENV}}:up
-    - task: bootstrap
-    - task: deploy-all
-
-  deploy-all:
-    internal: true
+    desc: Deploy all apps in environment (ENV)
     vars:
       APPS:
         sh: find manifests/{{.ENV}} -maxdepth 1 -mindepth 1 -type d -printf '%P\n'

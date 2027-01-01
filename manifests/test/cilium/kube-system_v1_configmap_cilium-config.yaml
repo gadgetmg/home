@@ -1,11 +1,11 @@
 apiVersion: v1
 data:
   agent-not-ready-taint-key: node.cilium.io/agent-not-ready
-  auto-direct-node-routes: "true"
+  auto-direct-node-routes: "false"
   bgp-router-id-allocation-ip-pool: ""
   bgp-router-id-allocation-mode: default
   bgp-secrets-namespace: kube-system
-  bpf-distributed-lru: "true"
+  bpf-distributed-lru: "false"
   bpf-events-drop-enabled: "true"
   bpf-events-policy-verdict-enabled: "true"
   bpf-events-trace-enabled: "true"
@@ -17,7 +17,7 @@ data:
   bpf-lb-sock: "false"
   bpf-lb-sock-hostns-only: "true"
   bpf-lb-source-range-all-types: "false"
-  bpf-map-dynamic-size-ratio: "0.08"
+  bpf-map-dynamic-size-ratio: "0.0025"
   bpf-policy-map-max: "16384"
   bpf-policy-stats-map-max: "65536"
   bpf-root: /sys/fs/bpf
@@ -34,12 +34,12 @@ data:
   cni-log-file: /var/run/cilium/cilium-cni.log
   controller-group-metrics: write-cni-file sync-host-ips sync-lb-maps-with-k8s-services
   custom-cni-conf: "false"
-  datapath-mode: netkit-l2
+  datapath-mode: veth
   datapath-plugins-state-dir: /var/run/cilium/plugins
   debug: "false"
   debug-verbose: ""
   default-lb-service-ipam: lbipam
-  devices: br-cluster
+  devices: eth0
   direct-routing-skip-unreachable: "false"
   dnsproxy-enable-transparent-mode: "true"
   dnsproxy-socket-linger-timeout: "10"
@@ -49,7 +49,6 @@ data:
   enable-bgp-control-plane-status-report: "true"
   enable-bgp-legacy-origin-attribute: "false"
   enable-bpf-clock-probe: "false"
-  enable-bpf-masquerade: "true"
   enable-datapath-plugins: "false"
   enable-drift-checker: "true"
   enable-dynamic-config: "true"
@@ -72,7 +71,7 @@ data:
   enable-ingress-proxy-protocol: "false"
   enable-ingress-secrets-sync: "true"
   enable-ipv4: "true"
-  enable-ipv4-big-tcp: "true"
+  enable-ipv4-big-tcp: "false"
   enable-ipv4-masquerade: "true"
   enable-ipv6: "false"
   enable-ipv6-big-tcp: "false"
@@ -144,7 +143,6 @@ data:
   ipam: kubernetes
   ipam-cilium-node-update-rate: 15s
   iptables-random-fully: "false"
-  ipv4-native-routing-cidr: 0.0.0.0/0
   k8s-require-ipv4-pod-cidr: "false"
   k8s-require-ipv6-pod-cidr: "false"
   kube-proxy-replacement: "true"
@@ -187,7 +185,7 @@ data:
   proxy-xff-num-trusted-hops-egress: "0"
   proxy-xff-num-trusted-hops-ingress: "0"
   remove-cilium-node-taints: "true"
-  routing-mode: native
+  routing-mode: tunnel
   service-no-backend-response: reject
   set-cilium-is-up-condition: "true"
   set-cilium-node-taints: "true"

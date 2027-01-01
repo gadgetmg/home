@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kube-system
+
+components:
+- ../../../shared/components/strip-helm-labels
+- ../../../shared/components/k8s-digester
+
+helmCharts:
+- name: csi-driver-nfs
+  repo: https://kubernetes-csi.github.io/csi-driver-nfs
+  releaseName: csi-driver-nfs
+  namespace: kube-system
+  version: 4.13.6

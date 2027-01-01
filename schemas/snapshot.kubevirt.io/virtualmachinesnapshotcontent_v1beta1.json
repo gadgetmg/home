@@ -152,7 +152,7 @@
                                     "type": "object"
                                   },
                                   "resources": {
-                                    "description": "resources represents the minimum resources the volume should have.\nIf RecoverVolumeExpansionFailure feature is enabled users are allowed to specify resource requirements\nthat are lower than previous value but must still be higher than capacity recorded in the\nstatus field of the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
+                                    "description": "resources represents the minimum resources the volume should have.\nUsers are allowed to specify resource requirements\nthat are lower than previous value but must still be higher than capacity recorded in the\nstatus field of the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
                                     "properties": {
                                       "limits": {
                                         "additionalProperties": {
@@ -239,7 +239,7 @@
                                     "type": "string"
                                   },
                                   "volumeAttributesClassName": {
-                                    "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string value means that no VolumeAttributesClass\nwill be applied to the claim but it's not allowed to reset this field to empty string once it is set.\nIf unspecified and the PersistentVolumeClaim is unbound, the default VolumeAttributesClass\nwill be set by the persistentvolume controller if it exists.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/\n(Beta) Using this field requires the VolumeAttributesClass feature gate to be enabled (off by default).",
+                                    "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string or nil value indicates that no\nVolumeAttributesClass will be applied to the claim. If the claim enters an Infeasible error state,\nthis field can be reset to its previous value (including nil) to cancel the modification.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/",
                                     "type": "string"
                                   },
                                   "volumeMode": {
@@ -322,6 +322,10 @@
                                       "diskId": {
                                         "description": "DiskID provides id of a disk to be imported",
                                         "type": "string"
+                                      },
+                                      "insecureSkipVerify": {
+                                        "description": "InsecureSkipVerify is a flag to skip certificate verification",
+                                        "type": "boolean"
                                       },
                                       "secretRef": {
                                         "description": "SecretRef provides the secret reference needed to access the ovirt-engine",
@@ -720,7 +724,7 @@
                       "type": "object"
                     },
                     "runStrategy": {
-                      "description": "Running state indicates the requested running state of the VirtualMachineInstance\nmutually exclusive with Running",
+                      "description": "Running state indicates the requested running state of the VirtualMachineInstance\nmutually exclusive with Running\nFollowing are allowed values:\n- \"Always\": VMI should always be running.\n- \"Halted\": VMI should never be running.\n- \"Manual\": VMI can be started/stopped using API endpoints.\n- \"RerunOnFailure\": VMI will initially be running and restarted if a failure occurs, but will not be restarted upon successful completion.\n- \"Once\": VMI will run once and not be restarted upon completion regardless if the completion is of phase Failure or Success.",
                       "type": "string"
                     },
                     "running": {
@@ -1320,7 +1324,7 @@
                                   "description": "Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod in the same node, zone, etc. as some other pod(s)).",
                                   "properties": {
                                     "preferredDuringSchedulingIgnoredDuringExecution": {
-                                      "description": "The scheduler will prefer to schedule pods to nodes that satisfy\nthe anti-affinity expressions specified by this field, but it may choose\na node that violates one or more of the expressions. The node that is\nmost preferred is the one with the greatest sum of weights, i.e.\nfor each node that meets all of the scheduling requirements (resource\nrequest, requiredDuringScheduling anti-affinity expressions, etc.),\ncompute a sum by iterating through the elements of this field and adding\n\"weight\" to the sum if the node has pods which matches the corresponding podAffinityTerm; the\nnode(s) with the highest sum are the most preferred.",
+                                      "description": "The scheduler will prefer to schedule pods to nodes that satisfy\nthe anti-affinity expressions specified by this field, but it may choose\na node that violates one or more of the expressions. The node that is\nmost preferred is the one with the greatest sum of weights, i.e.\nfor each node that meets all of the scheduling requirements (resource\nrequest, requiredDuringScheduling anti-affinity expressions, etc.),\ncompute a sum by iterating through the elements of this field and subtracting\n\"weight\" from the sum if the node has pods which matches the corresponding podAffinityTerm; the\nnode(s) with the highest sum are the most preferred.",
                                       "items": {
                                         "description": "The weights of all of the matched WeightedPodAffinityTerm fields are added per-node to find the most preferred node(s)",
                                         "properties": {
@@ -1820,7 +1824,7 @@
                                       "description": "NUMA allows specifying settings for the guest NUMA topology",
                                       "properties": {
                                         "guestMappingPassthrough": {
-                                          "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.",
+                                          "description": "GuestMappingPassthrough will create an efficient guest topology based on host CPUs exclusively assigned to a pod.\nThe created topology ensures that memory and CPUs on the virtual numa nodes never cross boundaries of host numa nodes.\nIt is not supported on a VMI with dedicatedCPUPlacement while the CPUsWithDRA feature gate is enabled, because the\nhost CPUs are then assigned by the DRA driver instead of by kubelet's CPU manager.",
                                           "type": "object"
                                         }
                                       },
@@ -1928,7 +1932,7 @@
                                             "type": "integer"
                                           },
                                           "cache": {
-                                            "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
+                                            "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\ndirectsync: Guest I/O bypasses the host page cache and is written to the physical medium synchronously.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
                                             "type": "string"
                                           },
                                           "cdrom": {
@@ -2057,7 +2061,7 @@
                                       "items": {
                                         "properties": {
                                           "claimName": {
-                                            "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                                            "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                                             "type": "string"
                                           },
                                           "deviceName": {
@@ -2069,7 +2073,7 @@
                                             "type": "string"
                                           },
                                           "requestName": {
-                                            "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                                            "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                                             "type": "string"
                                           },
                                           "tag": {
@@ -2114,7 +2118,7 @@
                                       "items": {
                                         "properties": {
                                           "claimName": {
-                                            "description": "ClaimName needs to be provided from the list vmi.spec.resourceClaims[].name where this\ndevice is allocated",
+                                            "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
                                             "type": "string"
                                           },
                                           "deviceName": {
@@ -2125,7 +2129,7 @@
                                             "type": "string"
                                           },
                                           "requestName": {
-                                            "description": "RequestName needs to be provided from resourceClaim.spec.devices.requests[].name where this\ndevice is requested",
+                                            "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
                                             "type": "string"
                                           },
                                           "tag": {
@@ -2262,12 +2266,46 @@
                                             "description": "DeprecatedPasst is an alias to the deprecated Passt interface,\nplease refer to Kubevirt user guide for alternatives.\nDeprecated: Removed in v1.3",
                                             "type": "object"
                                           },
+                                          "passtBinding": {
+                                            "description": "InterfacePasstBinding connects to a given network using passt usermode networking.",
+                                            "type": "object"
+                                          },
                                           "pciAddress": {
                                             "description": "If specified, the virtual network interface will be placed on the guests pci address with the specified PCI address. For example: 0000:81:01.10",
                                             "type": "string"
                                           },
+                                          "portRanges": {
+                                            "description": "List of port ranges to be forwarded to the virtual machine.\nMutually exclusive with ports. Only supported on masquerade interfaces.\nThis feature is in Alpha.",
+                                            "items": {
+                                              "description": "PortRange represents a range of ports to be forwarded to the virtual machine.\nAll fields are mandatory.",
+                                              "properties": {
+                                                "end": {
+                                                  "description": "Last port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.\nMust be greater than or equal to start.",
+                                                  "format": "int32",
+                                                  "type": "integer"
+                                                },
+                                                "protocol": {
+                                                  "description": "Required. Must be UDP or TCP.",
+                                                  "type": "string"
+                                                },
+                                                "start": {
+                                                  "description": "First port of the range to expose for the virtual machine.\nThis must be a valid port number, 0 < x < 65536.",
+                                                  "format": "int32",
+                                                  "type": "integer"
+                                                }
+                                              },
+                                              "required": [
+                                                "end",
+                                                "protocol",
+                                                "start"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "type": "array",
+                                            "x-kubernetes-list-type": "atomic"
+                                          },
                                           "ports": {
-                                            "description": "List of ports to be forwarded to the virtual machine.",
+                                            "description": "List of ports to be forwarded to the virtual machine.\nMutually exclusive with portRanges.",
                                             "items": {
                                               "description": "Port represents a port to expose from the virtual machine.\nDefault protocol TCP.\nThe port field is mandatory",
                                               "properties": {
@@ -2562,6 +2600,7 @@
                                               "type": "object"
                                             },
                                             "enabled": {
+                                              "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
                                               "type": "boolean"
                                             }
                                           },
@@ -2570,9 +2609,29 @@
                                         "tlbflush": {
                                           "description": "TLBFlush improves performances in overcommited environments. Requires vpindex.\nDefaults to the machine type setting.",
                                           "properties": {
+                                            "direct": {
+                                              "description": "Direct allows sending the TLB flush command directly to the hypervisor.\nIt can be useful to optimize performance in nested virtualization cases, such as Windows VBS.",
+                                              "properties": {
+                                                "enabled": {
+                                                  "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
+                                                  "type": "boolean"
+                                                }
+                                              },
+                                              "type": "object"
+                                            },
                                             "enabled": {
                                               "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
                                               "type": "boolean"
+                                            },
+                                            "extended": {
+                                              "description": "Extended allows the guest to execute partial TLB flushes. It can be helpful for general purpose workloads.",
+                                              "properties": {
+                                                "enabled": {
+                                                  "description": "Enabled determines if the feature should be enabled or disabled on the guest.\nDefaults to true.",
+                                                  "type": "boolean"
+                                                }
+                                              },
+                                              "type": "object"
                                             }
                                           },
                                           "type": "object"
@@ -2858,9 +2917,44 @@
                                       "description": "MaxGuest allows to specify the maximum amount of memory which is visible inside the Guest OS.\nThe delta between MaxGuest and Guest is the amount of memory that can be hot(un)plugged.",
                                       "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
                                       "x-kubernetes-int-or-string": true
+                                    },
+                                    "reservedOverhead": {
+                                      "description": "ReservedOverhead configures the memory overhead applied to a VM\nand its characteristics.",
+                                      "properties": {
+                                        "addedOverhead": {
+                                          "anyOf": [
+                                            {
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "type": "string"
+                                            }
+                                          ],
+                                          "description": "AddedOverhead determines the memory overhead that will be reserved\nfor the VM. It increases the virt-launcher pod memory limit.",
+                                          "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                                          "x-kubernetes-int-or-string": true
+                                        },
+                                        "memLock": {
+                                          "description": "RequiresLock determines whether the VM's and its overhead memory\nneed to be locked or not. It is a common practice to enable this\nif vDPA, VFIO or any other specialized hardware that depends on\nDMA is being used by the VM.\nFalse - (Default) memory lock RLimits are not modified.\nTrue - Memory lock RLimits will be updated to consider VM memory\n       size and memory overhead",
+                                          "enum": [
+                                            "NotRequired",
+                                            "Required"
+                                          ],
+                                          "type": "string"
+                                        }
+                                      },
+                                      "type": "object"
                                     }
                                   },
                                   "type": "object"
+                                },
+                                "rebootPolicy": {
+                                  "description": "RebootPolicy specifies how the guest should behave on reboot.\nReboot (default): The guest is allowed to reboot silently.\nTerminate: The VMI will be terminated on guest reboot, allowing\nhigher level controllers (such as the VM controller) to recreate\nthe VMI with any updated configuration such as boot order changes.",
+                                  "enum": [
+                                    "Reboot",
+                                    "Terminate"
+                                  ],
+                                  "type": "string"
                                 },
                                 "resources": {
                                   "description": "Resources describes the Compute Resources required by this vmi.",
@@ -2910,6 +3004,15 @@
                               ],
                               "type": "object"
                             },
+                            "emulationPolicy": {
+                              "description": "The most permissive emulation backend this VM may use.\nTakes precedence over spec.configuration.emulationPolicy in the KubeVirt CR.\n\nValid Options from least to most permissive are:\n- None: Only native-kvm\n- Hardware: Not yet implemented\n- Software: Qemu TCG cross-architecture emulation\nDefault policy is 'None'\n\nThis is an alpha field and should only be configured if the\nfeature-gate CrossArchitectureVirtualization is enabled.\nThis feature is in alpha.",
+                              "enum": [
+                                "None",
+                                "Hardware",
+                                "Software"
+                              ],
+                              "type": "string"
+                            },
                             "evictionStrategy": {
                               "description": "EvictionStrategy describes the strategy to follow when a node drain occurs.\nThe possible options are:\n- \"None\": No action will be taken, according to the specified 'RunStrategy' the VirtualMachine will be restarted or shutdown.\n- \"LiveMigrate\": the VirtualMachineInstance will be migrated instead of being shutdown.\n- \"LiveMigrateIfPossible\": the same as \"LiveMigrate\" but only if the VirtualMachine is Live-Migratable, otherwise it will behave as \"None\".\n- \"External\": the VirtualMachineInstance will be protected and 'vmi.Status.EvacuationNodeName' will be set on eviction. This is mainly useful for cluster-api-provider-kubevirt (capk) which needs a way for VMI's to be blocked from eviction, yet signal capk that eviction has been called on the VMI so the capk controller can handle tearing the VMI down. Details can be found in the commit description https://github.com/kubevirt/kubevirt/commit/c1d77face705c8b126696bac9a3ee3825f27f1fa.",
                               "type": "string"
@@ -2941,7 +3044,7 @@
                                   "type": "integer"
                                 },
                                 "guestAgentPing": {
-                                  "description": "GuestAgentPing contacts the qemu-guest-agent for availability checks.",
+                                  "description": "GuestAgentPing contacts the qemu-guest-agent for availability checks.\nProbe failures are automatically suppressed when the guest agent is\nunreachable for a non-fault reason: during live migration (guest paused\non one pod while memory is transferred) and whenever the VM is paused\nfor an intentional or transient reason such as a user pause, snapshot,\nsave, or dump. Failures are not suppressed when the VM is paused due to\na fault (IO error, crash, or postcopy failure).",
                                   "type": "object"
                                 },
                                 "httpGet": {
@@ -3087,6 +3190,20 @@
                                       }
                                     },
                                     "type": "object"
+                                  },
+                                  "resourceClaim": {
+                                    "description": "ResourceClaim represents a network resource requested\nvia a VMI spec.resourceClaims[] entry, backed by either a\nKubernetes ResourceClaim or ResourceClaimTemplate.\nThis field should only be configured if the NetworkDevicesWithDRA feature-gate is enabled.\nThis feature is in alpha.",
+                                    "properties": {
+                                      "claimName": {
+                                        "description": "ClaimName references the name of an entry in the\nVMI's spec.resourceClaims[] array. The referenced\nentry may use either resourceClaimName or\nresourceClaimTemplateName.",
+                                        "type": "string"
+                                      },
+                                      "requestName": {
+                                        "description": "RequestName specifies which request from the\nResourceClaim/ResourceClaimTemplate spec.devices.requests array this\nclaim request corresponds to.",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "type": "object"
                                   }
                                 },
                                 "required": [
@@ -3131,7 +3248,7 @@
                                   "type": "integer"
                                 },
                                 "guestAgentPing": {
-                                  "description": "GuestAgentPing contacts the qemu-guest-agent for availability checks.",
+                                  "description": "GuestAgentPing contacts the qemu-guest-agent for availability checks.\nProbe failures are automatically suppressed when the guest agent is\nunreachable for a non-fault reason: during live migration (guest paused\non one pod while memory is transferred) and whenever the VM is paused\nfor an intentional or transient reason such as a user pause, snapshot,\nsave, or dump. Failures are not suppressed when the VM is paused due to\na fault (IO error, crash, or postcopy failure).",
                                   "type": "object"
                                 },
                                 "httpGet": {
@@ -3239,20 +3356,19 @@
                               "type": "object"
                             },
                             "resourceClaims": {
-                              "description": "ResourceClaims define which ResourceClaims must be allocated\nand reserved before the VMI, hence virt-launcher pod is allowed to start. The resources\nwill be made available to the domain which consumes them\nby name.\n\nThis is an alpha field and requires enabling the\nDynamicResourceAllocation feature gate in kubernetes\n https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/\nThis field should only be configured if one of the feature-gates GPUsWithDRA or HostDevicesWithDRA is enabled.\nThis feature is in alpha.",
+                              "description": "ResourceClaims define which ResourceClaims must be allocated\nand reserved before the VMI, hence virt-launcher pod is allowed to start. The resources\nwill be made available to the domain which consumes them\nby name.\n\nThis field should only be configured if one of the feature-gates GPUsWithDRA, HostDevicesWithDRA,\nor NetworkDevicesWithDRA is enabled.",
                               "items": {
-                                "description": "PodResourceClaim references exactly one ResourceClaim, either directly\nor by naming a ResourceClaimTemplate which is then turned into a ResourceClaim\nfor the pod.\n\nIt adds a name to it that uniquely identifies the ResourceClaim inside the Pod.\nContainers that need access to the ResourceClaim reference it with this name.",
                                 "properties": {
                                   "name": {
-                                    "description": "Name uniquely identifies this resource claim inside the pod.\nThis must be a DNS_LABEL.",
+                                    "description": "Name uniquely identifies this resource claim inside the VMI.\nThis field is required and must be a DNS_LABEL.",
                                     "type": "string"
                                   },
                                   "resourceClaimName": {
-                                    "description": "ResourceClaimName is the name of a ResourceClaim object in the same\nnamespace as this pod.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
+                                    "description": "ResourceClaimName is the name of a ResourceClaim object in the same\nnamespace as this VMI.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
                                     "type": "string"
                                   },
                                   "resourceClaimTemplateName": {
-                                    "description": "ResourceClaimTemplateName is the name of a ResourceClaimTemplate\nobject in the same namespace as this pod.\n\nThe template will be used to create a new ResourceClaim, which will\nbe bound to this pod. When this pod is deleted, the ResourceClaim\nwill also be deleted. The pod name and resource name, along with a\ngenerated component, will be used to form a unique name for the\nResourceClaim, which will be recorded in pod.status.resourceClaimStatuses.\n\nThis field is immutable and no changes will be made to the\ncorresponding ResourceClaim by the control plane after creating the\nResourceClaim.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
+                                    "description": "ResourceClaimTemplateName is the name of a ResourceClaimTemplate\nobject in the same namespace as this VMI.\n\nThe template name is passed through to the generated virt-launcher Pod\nspec. From the Pod spec, the template is used to create a new\nResourceClaim, which is bound to the virt-launcher Pod. When the\nvirt-launcher Pod is deleted, the ResourceClaim is also deleted. The\ngenerated ResourceClaim name is unique and is recorded in\npod.status.resourceClaimStatuses.\n\nExactly one of ResourceClaimName and ResourceClaimTemplateName must\nbe set.",
                                     "type": "string"
                                   }
                                 },
@@ -3269,6 +3385,10 @@
                             },
                             "schedulerName": {
                               "description": "If specified, the VMI will be dispatched by specified scheduler.\nIf not specified, the VMI will be dispatched by default scheduler.",
+                              "type": "string"
+                            },
+                            "serviceAccountName": {
+                              "description": "ServiceAccountName is the name of the ServiceAccount to use to run the\nvirt-launcher pod. This sets pod.spec.serviceAccountName but does NOT\nautomatically expose the service account token to the VM guest.\nTo expose the token to the VM, use a serviceAccount volume.",
                               "type": "string"
                             },
                             "startStrategy": {
@@ -3298,7 +3418,7 @@
                                     "type": "string"
                                   },
                                   "operator": {
-                                    "description": "Operator represents a key's relationship to the value.\nValid operators are Exists and Equal. Defaults to Equal.\nExists is equivalent to wildcard for value, so that a pod can\ntolerate all taints of a particular category.",
+                                    "description": "Operator represents a key's relationship to the value.\nValid operators are Exists, Equal, Lt, and Gt. Defaults to Equal.\nExists is equivalent to wildcard for value, so that a pod can\ntolerate all taints of a particular category.\nLt and Gt perform numeric comparisons (requires feature gate TaintTolerationComparisonOperators).",
                                     "type": "string"
                                   },
                                   "tolerationSeconds": {
@@ -3413,6 +3533,234 @@
                                 "whenUnsatisfiable"
                               ],
                               "x-kubernetes-list-type": "map"
+                            },
+                            "utilityVolumes": {
+                              "description": "List of utility volumes that can be mounted to the vmi virt-launcher pod\nwithout having a matching disk in the domain.\nUsed to collect data for various operational workflows.",
+                              "items": {
+                                "properties": {
+                                  "claimName": {
+                                    "description": "claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "description": "UtilityVolume's name.\nMust be unique within the vmi, including regular Volumes.",
+                                    "type": "string"
+                                  },
+                                  "readOnly": {
+                                    "description": "readOnly Will force the ReadOnly setting in VolumeMounts.\nDefault false.",
+                                    "type": "boolean"
+                                  },
+                                  "type": {
+                                    "description": "Type represents the type of the utility volume.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "claimName",
+                                  "name"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 256,
+                              "type": "array",
+                              "x-kubernetes-list-map-keys": [
+                                "name"
+                              ],
+                              "x-kubernetes-list-type": "map"
+                            },
+                            "virtualMachineState": {
+                              "description": "VirtualMachineState references or templates the PVC that backs the\nVirtualMachineState (persistent UEFI, TPM and CBT state).\nWhen set, it takes precedence over the implicit VirtualMachineState PVC\ncreation that happens when persistent TPM/EFI or CBT is enabled, and any\nenabled TPM or EFI feature is treated as persistent unless explicitly\nopted out via Persistent: false.",
+                              "properties": {
+                                "source": {
+                                  "description": "Source is an existing PVC to adopt as the starting VirtualMachineState.\nThe controller does not take ownership of a PVC referenced this way.",
+                                  "properties": {
+                                    "name": {
+                                      "description": "Name of the source PVC.",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "type": "object"
+                                },
+                                "volumeClaimTemplate": {
+                                  "description": "VolumeClaimTemplate is the template the controller uses to create PVCs it\nowns. It is used for the initial PVC when Source is unset, and for every\nnew PVC the controller creates later for operations like live migration.\nThe controller owns the PVC name via GenerateName, so\nvolumeClaimTemplate.metadata.name must not be set. The referenced volume\nmode must be Filesystem.",
+                                  "properties": {
+                                    "metadata": {
+                                      "description": "May contain labels and annotations that will be copied into the PVC\nwhen creating it. No other fields are allowed and will be rejected during\nvalidation.",
+                                      "type": "object"
+                                    },
+                                    "spec": {
+                                      "description": "The specification for the PersistentVolumeClaim. The entire content is\ncopied unchanged into the PVC that gets created from this\ntemplate. The same fields as in a PersistentVolumeClaim\nare also valid here.",
+                                      "properties": {
+                                        "accessModes": {
+                                          "description": "accessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+                                          "items": {
+                                            "type": "string"
+                                          },
+                                          "type": "array",
+                                          "x-kubernetes-list-type": "atomic"
+                                        },
+                                        "dataSource": {
+                                          "description": "dataSource field can be used to specify either:\n* An existing VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot)\n* An existing PVC (PersistentVolumeClaim)\nIf the provisioner or an external controller can support the specified data source,\nit will create a new volume based on the contents of the specified data source.\nWhen the AnyVolumeDataSource feature gate is enabled, dataSource contents will be copied to dataSourceRef,\nand dataSourceRef contents will be copied to dataSource when dataSourceRef.namespace is not specified.\nIf the namespace is specified, then dataSourceRef will not be copied to dataSource.",
+                                          "properties": {
+                                            "apiGroup": {
+                                              "description": "APIGroup is the group for the resource being referenced.\nIf APIGroup is not specified, the specified Kind must be in the core API group.\nFor any other third-party types, APIGroup is required.",
+                                              "type": "string"
+                                            },
+                                            "kind": {
+                                              "description": "Kind is the type of resource being referenced",
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "description": "Name is the name of resource being referenced",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "name"
+                                          ],
+                                          "type": "object",
+                                          "x-kubernetes-map-type": "atomic"
+                                        },
+                                        "dataSourceRef": {
+                                          "description": "dataSourceRef specifies the object from which to populate the volume with data, if a non-empty\nvolume is desired. This may be any object from a non-empty API group (non\ncore object) or a PersistentVolumeClaim object.\nWhen this field is specified, volume binding will only succeed if the type of\nthe specified object matches some installed volume populator or dynamic\nprovisioner.\nThis field will replace the functionality of the dataSource field and as such\nif both fields are non-empty, they must have the same value. For backwards\ncompatibility, when namespace isn't specified in dataSourceRef,\nboth fields (dataSource and dataSourceRef) will be set to the same\nvalue automatically if one of them is empty and the other is non-empty.\nWhen namespace is specified in dataSourceRef,\ndataSource isn't set to the same value and must be empty.\nThere are three important differences between dataSource and dataSourceRef:\n* While dataSource only allows two specific types of objects, dataSourceRef\n  allows any non-core object, as well as PersistentVolumeClaim objects.\n* While dataSource ignores disallowed values (dropping them), dataSourceRef\n  preserves all values, and generates an error if a disallowed value is\n  specified.\n* While dataSource only allows local objects, dataSourceRef allows objects\n  in any namespaces.\n(Beta) Using this field requires the AnyVolumeDataSource feature gate to be enabled.\n(Alpha) Using the namespace field of dataSourceRef requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
+                                          "properties": {
+                                            "apiGroup": {
+                                              "description": "APIGroup is the group for the resource being referenced.\nIf APIGroup is not specified, the specified Kind must be in the core API group.\nFor any other third-party types, APIGroup is required.",
+                                              "type": "string"
+                                            },
+                                            "kind": {
+                                              "description": "Kind is the type of resource being referenced",
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "description": "Name is the name of resource being referenced",
+                                              "type": "string"
+                                            },
+                                            "namespace": {
+                                              "description": "Namespace is the namespace of resource being referenced\nNote that when a namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object is required in the referent namespace to allow that namespace's owner to accept the reference. See the ReferenceGrant documentation for details.\n(Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate to be enabled.",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "name"
+                                          ],
+                                          "type": "object"
+                                        },
+                                        "resources": {
+                                          "description": "resources represents the minimum resources the volume should have.\nUsers are allowed to specify resource requirements\nthat are lower than previous value but must still be higher than capacity recorded in the\nstatus field of the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
+                                          "properties": {
+                                            "limits": {
+                                              "additionalProperties": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "integer"
+                                                  },
+                                                  {
+                                                    "type": "string"
+                                                  }
+                                                ],
+                                                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                                                "x-kubernetes-int-or-string": true
+                                              },
+                                              "description": "Limits describes the maximum amount of compute resources allowed.\nMore info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+                                              "type": "object"
+                                            },
+                                            "requests": {
+                                              "additionalProperties": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "integer"
+                                                  },
+                                                  {
+                                                    "type": "string"
+                                                  }
+                                                ],
+                                                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                                                "x-kubernetes-int-or-string": true
+                                              },
+                                              "description": "Requests describes the minimum amount of compute resources required.\nIf Requests is omitted for a container, it defaults to Limits if that is explicitly specified,\notherwise to an implementation-defined value. Requests cannot exceed Limits.\nMore info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+                                              "type": "object"
+                                            }
+                                          },
+                                          "type": "object"
+                                        },
+                                        "selector": {
+                                          "description": "selector is a label query over volumes to consider for binding.",
+                                          "properties": {
+                                            "matchExpressions": {
+                                              "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                                              "items": {
+                                                "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                                                "properties": {
+                                                  "key": {
+                                                    "description": "key is the label key that the selector applies to.",
+                                                    "type": "string"
+                                                  },
+                                                  "operator": {
+                                                    "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                                                    "type": "string"
+                                                  },
+                                                  "values": {
+                                                    "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "type": "array",
+                                                    "x-kubernetes-list-type": "atomic"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "key",
+                                                  "operator"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              "type": "array",
+                                              "x-kubernetes-list-type": "atomic"
+                                            },
+                                            "matchLabels": {
+                                              "additionalProperties": {
+                                                "type": "string"
+                                              },
+                                              "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                                              "type": "object"
+                                            }
+                                          },
+                                          "type": "object",
+                                          "x-kubernetes-map-type": "atomic"
+                                        },
+                                        "storageClassName": {
+                                          "description": "storageClassName is the name of the StorageClass required by the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1",
+                                          "type": "string"
+                                        },
+                                        "volumeAttributesClassName": {
+                                          "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string or nil value indicates that no\nVolumeAttributesClass will be applied to the claim. If the claim enters an Infeasible error state,\nthis field can be reset to its previous value (including nil) to cancel the modification.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/",
+                                          "type": "string"
+                                        },
+                                        "volumeMode": {
+                                          "description": "volumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.",
+                                          "type": "string"
+                                        },
+                                        "volumeName": {
+                                          "description": "volumeName is the binding reference to the PersistentVolume backing this claim.",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "type": "object"
+                                    }
+                                  },
+                                  "required": [
+                                    "spec"
+                                  ],
+                                  "type": "object"
+                                }
+                              },
+                              "type": "object"
                             },
                             "volumes": {
                               "description": "List of volumes that can be mounted by disks belonging to the vmi.",
@@ -3532,7 +3880,7 @@
                                     "x-kubernetes-map-type": "atomic"
                                   },
                                   "containerDisk": {
-                                    "description": "ContainerDisk references a docker image, embedding a qcow or raw disk.\nMore info: https://kubevirt.gitbooks.io/user-guide/registry-disk.html",
+                                    "description": "ContainerDisk references a docker image, embedding a qcow or raw disk.\nMore info: https://kubevirt.io/user-guide/storage/disks_and_volumes/#containerdisk",
                                     "properties": {
                                       "image": {
                                         "description": "Image is the name of the image with the embedded disk.",
@@ -3553,6 +3901,41 @@
                                     },
                                     "required": [
                                       "image"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "containerPath": {
+                                    "description": "ContainerPath exposes a path from the virt-launcher container to the VM via virtiofs.\nThe path must correspond to an existing volumeMount in the compute container.",
+                                    "properties": {
+                                      "path": {
+                                        "description": "Path is the absolute path within the virt-launcher container to expose to the VM.\nThe path must correspond to an existing volumeMount in the compute container.",
+                                        "maxLength": 4096,
+                                        "type": "string",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "path must be absolute (start with '/')",
+                                            "rule": "self.startsWith('/')"
+                                          },
+                                          {
+                                            "message": "path must not contain '..'",
+                                            "rule": "!self.contains('..')"
+                                          }
+                                        ]
+                                      },
+                                      "readOnly": {
+                                        "default": true,
+                                        "description": "ReadOnly controls whether the volume is exposed as read-only to the VM.\nDefaults to true. Write access is not currently supported.",
+                                        "type": "boolean",
+                                        "x-kubernetes-validations": [
+                                          {
+                                            "message": "readOnly must be true, write access is not supported",
+                                            "rule": "self == true"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "path"
                                     ],
                                     "type": "object"
                                   },
@@ -3659,7 +4042,7 @@
                                     "type": "object"
                                   },
                                   "emptyDisk": {
-                                    "description": "EmptyDisk represents a temporary disk which shares the vmis lifecycle.\nMore info: https://kubevirt.gitbooks.io/user-guide/disks-and-volumes.html",
+                                    "description": "EmptyDisk represents a temporary disk which shares the vmis lifecycle.\nMore info: https://kubevirt.io/user-guide/storage/disks_and_volumes/#emptydisk",
                                     "properties": {
                                       "capacity": {
                                         "anyOf": [
@@ -3739,7 +4122,7 @@
                                     "type": "object"
                                   },
                                   "memoryDump": {
-                                    "description": "MemoryDump is attached to the virt launcher and is populated with a memory dump of the vmi",
+                                    "description": "MemoryDump is attached to the virt launcher and is populated with a memory dump of the vmi\nDeprecated: memory dumps are attached as utility volumes of type MemoryDump.",
                                     "properties": {
                                       "claimName": {
                                         "description": "claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims",
@@ -3873,10 +4256,84 @@
                 "status": {
                   "description": "Status holds the current state of the controller and brief information\nabout its associated VirtualMachineInstance",
                   "properties": {
+                    "backupInProgress": {
+                      "description": "BackupInProgress is the name of the VirtualMachineBackup currently executing",
+                      "type": "string"
+                    },
                     "changedBlockTracking": {
                       "description": "ChangedBlockTracking represents the status of the changedBlockTracking",
                       "nullable": true,
                       "properties": {
+                        "backupStatus": {
+                          "description": "BackupStatus represents the status of vmi backup",
+                          "nullable": true,
+                          "properties": {
+                            "backupMsg": {
+                              "description": "BackupMsg resturns any relevant information like failure reason\nunfreeze failed etc...",
+                              "type": "string"
+                            },
+                            "backupName": {
+                              "description": "BackupName is the name of the executed backup",
+                              "type": "string"
+                            },
+                            "checkpointName": {
+                              "description": "CheckpointName is the name of the checkpoint created for the backup",
+                              "type": "string"
+                            },
+                            "completed": {
+                              "description": "Completed indicates the backup completed",
+                              "type": "boolean"
+                            },
+                            "endTimestamp": {
+                              "description": "EndTimestamp is the timestamp when the backup ended",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "failed": {
+                              "description": "Failed indicates that the backup failed",
+                              "type": "boolean"
+                            },
+                            "quiesceStatus": {
+                              "description": "QuiesceStatus indicates whether filesystem freeze succeeded, failed, or was skipped.",
+                              "type": "string"
+                            },
+                            "startTimestamp": {
+                              "description": "StartTimestamp is the timestamp when the backup started",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "volumes": {
+                              "description": "Volumes lists the volumes included in the backup",
+                              "items": {
+                                "description": "VirtualMachineInstanceBackupVolumeInfo contains information about a volume included in a backup",
+                                "properties": {
+                                  "type": {
+                                    "description": "Type is how the volume was backed up, either Full or Incremental.",
+                                    "type": "string",
+                                    "x-kubernetes-validations": [
+                                      {
+                                        "message": "type must be Full or Incremental",
+                                        "rule": "self in ['Full', 'Incremental']"
+                                      }
+                                    ]
+                                  },
+                                  "volumeName": {
+                                    "description": "VolumeName is the volume name from VMI spec",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "volumeName"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 256,
+                              "type": "array",
+                              "x-kubernetes-list-type": "atomic"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "state": {
                           "description": "State represents the current CBT state",
                           "type": "string"
@@ -4110,6 +4567,156 @@
                       },
                       "type": "array"
                     },
+                    "virtualMachineStateVolume": {
+                      "description": "VirtualMachineStateVolume tracks the live VirtualMachineState PVC\n(persistent UEFI, TPM and CBT state). It is the source of truth for the\nPVC name, which may differ from the referenced source after a migration.\nIt is populated for both the declarative and the implicit paths.",
+                      "nullable": true,
+                      "properties": {
+                        "containerDiskVolume": {
+                          "description": "ContainerDiskVolume shows info about the containerdisk, if the volume is a containerdisk",
+                          "properties": {
+                            "checksum": {
+                              "description": "deprecated; Checksum is the checksum of the rootdisk or kernel artifacts inside the containerdisk",
+                              "format": "int64",
+                              "maximum": 4294967295,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "hotplugVolume": {
+                          "description": "If the volume is hotplug, this will contain the hotplug status.",
+                          "properties": {
+                            "attachPodName": {
+                              "description": "AttachPodName is the name of the pod used to attach the volume to the node.",
+                              "type": "string"
+                            },
+                            "attachPodUID": {
+                              "description": "AttachPodUID is the UID of the pod used to attach the volume to the node.",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "memoryDumpVolume": {
+                          "description": "If the volume is memorydump volume, this will contain the memorydump info.",
+                          "properties": {
+                            "claimName": {
+                              "description": "ClaimName is the name of the pvc the memory was dumped to",
+                              "type": "string"
+                            },
+                            "endTimestamp": {
+                              "description": "EndTimestamp is the time when the memory dump completed",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "startTimestamp": {
+                              "description": "StartTimestamp is the time when the memory dump started",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            "targetFileName": {
+                              "description": "TargetFileName is the name of the memory dump output",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "message": {
+                          "description": "Message is a detailed message about the current hotplug volume phase",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "Name is the name of the volume",
+                          "type": "string"
+                        },
+                        "persistentVolumeClaimInfo": {
+                          "description": "PersistentVolumeClaimInfo is information about the PVC that handler requires during start flow",
+                          "properties": {
+                            "accessModes": {
+                              "description": "AccessModes contains the desired access modes the volume should have.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array",
+                              "x-kubernetes-list-type": "atomic"
+                            },
+                            "capacity": {
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ],
+                                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                                "x-kubernetes-int-or-string": true
+                              },
+                              "description": "Capacity represents the capacity set on the corresponding PVC status",
+                              "type": "object"
+                            },
+                            "claimName": {
+                              "description": "ClaimName is the name of the PVC",
+                              "type": "string"
+                            },
+                            "filesystemOverhead": {
+                              "description": "Percentage of filesystem's size to be reserved when resizing the PVC",
+                              "pattern": "^(0(?:\\.\\d{1,3})?|1)$",
+                              "type": "string"
+                            },
+                            "preallocated": {
+                              "description": "Preallocated indicates if the PVC's storage is preallocated or not",
+                              "type": "boolean"
+                            },
+                            "requests": {
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ],
+                                "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
+                                "x-kubernetes-int-or-string": true
+                              },
+                              "description": "Requests represents the resources requested by the corresponding PVC spec",
+                              "type": "object"
+                            },
+                            "volumeMode": {
+                              "description": "VolumeMode defines what type of volume is required by the claim.\nValue of Filesystem is implied when not included in claim spec.",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "phase": {
+                          "description": "Phase is the phase",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Reason is a brief description of why we are in the current hotplug volume phase",
+                          "type": "string"
+                        },
+                        "size": {
+                          "description": "Represents the size of the volume",
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "target": {
+                          "description": "Target is the target name used when adding the volume to the VM, eg: vda",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "target"
+                      ],
+                      "type": "object"
+                    },
                     "volumeRequests": {
                       "description": "VolumeRequests indicates a list of volumes add or remove from the VMI template and\nhotplug on an active running VMI.",
                       "items": {
@@ -4156,7 +4763,7 @@
                                     "type": "integer"
                                   },
                                   "cache": {
-                                    "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
+                                    "description": "Cache specifies which kvm disk cache mode should be used.\nSupported values are:\nnone: Guest I/O not cached on the host, but may be kept in a disk cache.\nwritethrough: Guest I/O cached on the host but written through to the physical medium. Slowest but with most guarantees.\nwriteback: Guest I/O cached on the host.\ndirectsync: Guest I/O bypasses the host page cache and is written to the physical medium synchronously.\nDefaults to none if the storage supports O_DIRECT, otherwise writethrough.",
                                     "type": "string"
                                   },
                                   "cdrom": {
@@ -4607,7 +5214,7 @@
                         "type": "object"
                       },
                       "resources": {
-                        "description": "resources represents the minimum resources the volume should have.\nIf RecoverVolumeExpansionFailure feature is enabled users are allowed to specify resource requirements\nthat are lower than previous value but must still be higher than capacity recorded in the\nstatus field of the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
+                        "description": "resources represents the minimum resources the volume should have.\nUsers are allowed to specify resource requirements\nthat are lower than previous value but must still be higher than capacity recorded in the\nstatus field of the claim.\nMore info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources",
                         "properties": {
                           "limits": {
                             "additionalProperties": {
@@ -4694,7 +5301,7 @@
                         "type": "string"
                       },
                       "volumeAttributesClassName": {
-                        "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string value means that no VolumeAttributesClass\nwill be applied to the claim but it's not allowed to reset this field to empty string once it is set.\nIf unspecified and the PersistentVolumeClaim is unbound, the default VolumeAttributesClass\nwill be set by the persistentvolume controller if it exists.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/\n(Beta) Using this field requires the VolumeAttributesClass feature gate to be enabled (off by default).",
+                        "description": "volumeAttributesClassName may be used to set the VolumeAttributesClass used by this claim.\nIf specified, the CSI driver will create or update the volume with the attributes defined\nin the corresponding VolumeAttributesClass. This has a different purpose than storageClassName,\nit can be changed after the claim is created. An empty string or nil value indicates that no\nVolumeAttributesClass will be applied to the claim. If the claim enters an Infeasible error state,\nthis field can be reset to its previous value (including nil) to cancel the modification.\nIf the resource referred to by volumeAttributesClass does not exist, this PersistentVolumeClaim will be\nset to a Pending state, as reflected by the modifyVolumeStatus field, until such as a resource\nexists.\nMore info: https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/",
                         "type": "string"
                       },
                       "volumeMode": {
@@ -4756,6 +5363,10 @@
         },
         "readyToUse": {
           "type": "boolean"
+        },
+        "snapshotMode": {
+          "description": "SnapshotMode is the actual mode the snapshot is taken with",
+          "type": "string"
         },
         "volumeSnapshotStatus": {
           "items": {

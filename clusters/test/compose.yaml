@@ -1,10 +1,63 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/master/schema/compose-spec.json
 services:
-  git-mirror:
-    build:
-      context: ./git-mirror
-      network: host
+  controlplane-1: &controlplane
+    image: ghcr.io/siderolabs/talos:${TALOS_VERSION}
+    read_only: true
+    privileged: true
+    security_opt:
+    - seccomp=unconfined
+    stdin_open: true
+    tty: true
+    environment:
+      PLATFORM: container
+      # renovate: datasource=github-releases depName=siderolabs/talos
+      TALOS_VERSION: v1.14.7
+    tmpfs:
+    - /run
+    - /run/udev
+    - /system
+    - /tmp
     volumes:
-    - ../../.git:/git/repo.git:ro
-    ports:
-    - 8888:80
+    - /system/state
+    - /var
+    - /etc/cni
+    - /etc/kubernetes
+    - /usr/libexec/kubernetes
+    - /opt
+    container_name: test-controlplane-1
+    networks:
+      test:
+        ipv4_address: 10.5.0.2
+  controlplane-2:
+    <<: *controlplane
+    container_name: test-controlplane-2
+    networks:
+      test:
+        ipv4_address: 10.5.0.3
+  controlplane-3:
+    <<: *controlplane
+    container_name: test-controlplane-3
+    networks:
+      test:
+        ipv4_address: 10.5.0.4
+  nfs-server:
+    container_name: nfs-server
+    restart: unless-stopped
+    image: ghcr.io/kubernetes-sigs/nfs-ganesha:v6.5
+    cap_add:
+    - DAC_READ_SEARCH
+    - SYS_RESOURCE
+    volumes:
+    - ./nfs-server/ganesha.conf:/etc/ganesha/ganesha.conf
+    - /export
+    command: ganesha.nfsd -F -L /dev/stderr -p /run/ganesha.pid -f /etc/ganesha/ganesha.conf
+    networks:
+      test:
+        ipv4_address: 10.5.255.254
+networks:
+  test:
+    driver: bridge
+    ipam:
+      config:
+      - subnet: 10.5.0.0/16
+        gateway: 10.5.0.1
